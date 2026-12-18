@@ -28,7 +28,7 @@
 #define THR_UP       (1.0f / 45)  // per tick holding right: cruise to full in 1.5 s
 #define THR_DOWN     (1.0f / 30)  // per tick holding left: full to cruise in 1 s
 #define THR_COAST    (1.0f / 240) // per tick with neither: back to cruise in 8 s
-#define SHIP_X_SLOW  70.0f        // where the ship sits at cruise ...
+#define SHIP_X_SLOW  20.0f        // where the ship sits at cruise ...
 #define SHIP_X_FAST  165.0f       // ... and at full throttle
 #define AIR_X2       2.0f         // all aircraft move this much faster than the original tuning
 #define SHIP_X       (AIR_X2 * 0.9f)  // the player's ship: 10% slower than the rest
