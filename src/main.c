@@ -211,7 +211,7 @@ static void frame(void) {
         }
         }
     }
-    // fixed 30 Hz game ticks; draw on every display refresh
+    // fixed TICK_HZ game ticks; draw on every display refresh
     Uint64 now = SDL_GetPerformanceCounter();
     if (now - next > freq / 4) next = now;              // after a stall, don't race to catch up
     bool stepped = false;
@@ -284,7 +284,7 @@ int main(int argc, char **argv) {
     SDL_UpdateTexture(tex, NULL, fb, FB_W * 2);
 
     freq = SDL_GetPerformanceFrequency();
-    tick = freq / GAME_FPS;
+    tick = freq / TICK_HZ;
     next = SDL_GetPerformanceCounter();
 #ifdef __EMSCRIPTEN__
     emscripten_set_main_loop(frame, 0, false);           // the browser calls frame() for every screen refresh

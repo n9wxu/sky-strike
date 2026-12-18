@@ -122,10 +122,10 @@ static void keys_init(void) {
 static inline bool down(uint pin) { return !gpio_get(pin); }
 
 // ---------------------------------------------------------------- timing
-// The games run at a fixed GAME_FPS whatever the drawing costs: each pass runs as
+// The games run at a fixed TICK_HZ whatever the drawing costs: each pass runs as
 // many game ticks as the clock says are due (up to MAX_CATCHUP), then draws once.
 // A slow frame costs a skipped picture, never slow motion.
-#define TICK_US     (1000000 / GAME_FPS)
+#define TICK_US     (1000000 / TICK_HZ)
 #define MAX_CATCHUP 4
 
 static input_t read_keys(void) {

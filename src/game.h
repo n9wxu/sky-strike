@@ -10,7 +10,8 @@
 
 #define SCR_W 240
 #define SCR_H 135
-#define GAME_FPS 30
+#define GAME_FPS 30     // the game is tuned in ticks of 1/GAME_FPS s ...
+#define TICK_HZ 24      // ... but the platforms run TICK_HZ of them a second: 24 plays it at 80% speed
 
 typedef struct {
     bool up, down, left, right; // joystick
