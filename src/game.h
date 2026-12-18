@@ -61,8 +61,8 @@ typedef struct {
 #endif
 // ARCADE_GAME(id, order, name, blurb, init, step, render, controls, tunes); ARCADE_GAME_HIRES adds hires = 1;
 // ARCADE_GAME_HZ(id, hz, ...) runs the game at hz ticks a second (24: 80% speed)
-#define ARCADE_GAME(id, ...)       ARCADE_GAME_EX(id, __VA_ARGS__, 0)
-#define ARCADE_GAME_HIRES(id, ...) ARCADE_GAME_EX(id, __VA_ARGS__, 1)
+#define ARCADE_GAME(id, ...)       ARCADE_GAME_EX(id, __VA_ARGS__, 0, 0)
+#define ARCADE_GAME_HIRES(id, ...) ARCADE_GAME_EX(id, __VA_ARGS__, 1, 0)
 #define ARCADE_GAME_HZ(id, hz, ...) ARCADE_GAME_EX(id, __VA_ARGS__, 0, hz)
 
 // menu.c: the game-select menu; runs whichever game is chosen
