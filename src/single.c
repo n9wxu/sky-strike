@@ -15,3 +15,4 @@ void game_step(const input_t *in) { (void)game_sky.step(in); }
 void game_render(uint16_t *fb) { game_sky.render(fb); }
 int game_controls(void) { return game_sky.controls ? game_sky.controls() : 0; }
 int game_hires(void) { return game_sky.hires; }
+int game_tick_hz(void) { return game_sky.tick_hz > 0 ? game_sky.tick_hz : GAME_FPS; }

@@ -2015,4 +2015,5 @@ int game_test_type(const char *name) { return !strcmp(name, "balloon") ? E_BALLO
 float game_test_py(void) { return G.py; }
 #endif
 
-ARCADE_GAME(sky, 10, "SKY STRIKE", "BOMB AND SHOOT 5 MISSIONS", sky_init, sky_step, sky_render, NULL, SKY_TUNES)
+// 24 ticks a second: the whole game at 80% of the speed it is tuned for (user, 2026-12-18)
+ARCADE_GAME_HZ(sky, 24, 10, "SKY STRIKE", "BOMB AND SHOOT 5 MISSIONS", sky_init, sky_step, sky_render, NULL, SKY_TUNES)

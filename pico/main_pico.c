@@ -122,10 +122,10 @@ static void keys_init(void) {
 static inline bool down(uint pin) { return !gpio_get(pin); }
 
 // ---------------------------------------------------------------- timing
-// The games run at a fixed TICK_HZ whatever the drawing costs: each pass runs as
+// The games run at a fixed rate (game_tick_hz) whatever the drawing costs: each pass runs as
 // many game ticks as the clock says are due (up to MAX_CATCHUP), then draws once.
 // A slow frame costs a skipped picture, never slow motion.
-#define TICK_US     (1000000 / TICK_HZ)
+#define TICK_US     (1000000u / (uint32_t)game_tick_hz())
 #define MAX_CATCHUP 4
 
 static input_t read_keys(void) {
@@ -138,7 +138,7 @@ static input_t read_keys(void) {
 // 'b' over USB serial: run every game for a while with scripted input and print how
 // long its tick, its drawing and the LCD transfer take (all in microseconds)
 static void benchmark(void) {
-    printf("\nbenchmark: game, ticks, tick avg/max, draw avg/max, lcd avg  (us; budget %d per tick)\n", TICK_US);
+    printf("\nbenchmark: game, ticks, tick avg/max, draw avg/max, lcd avg  (us; budget %lu per tick)\n", (unsigned long)TICK_US);
     for (int g = 0; g < arcade_n_games; g++) {
         const arcade_game_t *gm = arcade_games[g];
         gm->init(12345);
