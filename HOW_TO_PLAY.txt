@@ -1,0 +1,34 @@
+SKY STRIKE
+==========
+
+A side-scrolling bomber in five missions: bomb the radar, destroy the tank, bomb the
+missile, stop the tank, bomb the HQ. Up/down on the title picks the mission to start from.
+
+Flying
+  Right opens the throttle, left closes it; let go and it drifts back to cruise.
+  Fly low and the bomb bay opens: A drops bombs. Fly high and A fires the gun.
+  Bombs keep the ship's speed: climb as you let go and they are tossed forward
+  (the way to hit a tank, or to reach over a tower).
+  B raises a shield for a second. It costs fuel, and so does the gun.
+  Catch the supply crates under parachutes for fuel and bombs.
+
+Starting it the first time (Mac)
+  The app is not from the App Store, so macOS asks before opening it:
+  right-click (or Control-click) "Sky Strike" and choose Open, then Open again.
+  If macOS still refuses: System Settings > Privacy & Security > "Open Anyway".
+  After that it opens with a normal double-click. Needs an Apple Silicon Mac, macOS 26 or later.
+
+Starting it the first time (Windows)
+  Windows may show "Windows protected your PC": choose More info, then Run anyway.
+
+Keyboard
+  W A S D  (or arrow keys)   fly / choose
+  Space                      A  - fire, bomb, start
+  O or Shift                 B  - shield
+  Enter                      start
+  Esc                        switch between full screen and a window
+  M                          music on / off
+  Cmd+Q (Mac), Alt+F4        quit
+
+Game controller (Xbox, PlayStation, ...)
+  stick / d-pad fly, A or X fire, B or Y shield, Start start

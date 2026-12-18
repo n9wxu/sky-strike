@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Sky Strike</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; touch-action: none;
+               -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  canvas { display: block; width: 100%; height: 100%; outline: none; image-rendering: pixelated; }
+  #start { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+           background: radial-gradient(circle at 50% 40%, #12164a, #02020c 70%); color: #e6e8ff; cursor: pointer;
+           font: 18px/1.5 -apple-system, "Segoe UI", system-ui, sans-serif; text-align: center; }
+  #start h1 { font: 800 64px/1.1 -apple-system, "Segoe UI", system-ui, sans-serif; margin: 0; letter-spacing: 3px; color: #ffe028; text-shadow: 0 4px 0 #c86400, 0 8px 24px #000; }
+  #start .go { margin-top: 28px; padding: 14px 40px; border-radius: 12px; background: #2c6ce0; color: #fff; font-size: 24px; font-weight: 700; }
+  #start .small { margin-top: 18px; color: #9a9cc0; font-size: 14px; max-width: 520px; padding: 0 16px; }
+  #back { position: fixed; top: 14px; left: 18px; color: #a8aad0; font: 16px -apple-system, "Segoe UI", system-ui, sans-serif; text-decoration: none; }
+  #back:hover { color: #fff; }
+  /* touch screens: a d-pad on the left, A and B on the right, over the game */
+  #pad { position: fixed; inset: 0; display: none; pointer-events: none; z-index: 5; }
+  #pad.on { display: block; }
+  .btn { position: absolute; pointer-events: auto; border-radius: 50%; background: #ffffff22; border: 2px solid #ffffff55;
+         color: #ffffffbb; font: 700 22px -apple-system, "Segoe UI", system-ui, sans-serif; display: flex; align-items: center; justify-content: center; }
+  .btn.down { background: #ffffff66; }
+  #dpad { position: absolute; left: 3vmin; bottom: 3vmin; width: 38vmin; height: 38vmin; pointer-events: auto;
+          border-radius: 50%; background: #ffffff14; border: 2px solid #ffffff40; }
+  #dpad .arrow { position: absolute; width: 0; height: 0; border: 3.2vmin solid transparent; opacity: .6; }
+  #dpad .u { left: 50%; top: 6%; transform: translateX(-50%); border-bottom: 4.5vmin solid #fff; border-top: 0; }
+  #dpad .d { left: 50%; bottom: 6%; transform: translateX(-50%); border-top: 4.5vmin solid #fff; border-bottom: 0; }
+  #dpad .l { top: 50%; left: 6%; transform: translateY(-50%); border-right: 4.5vmin solid #fff; border-left: 0; }
+  #dpad .r { top: 50%; right: 6%; transform: translateY(-50%); border-left: 4.5vmin solid #fff; border-right: 0; }
+  #dpad .knob { position: absolute; width: 30%; height: 30%; left: 35%; top: 35%; border-radius: 50%; background: #ffffff40; }
+  #ba { right: 4vmin; bottom: 6vmin; width: 19vmin; height: 19vmin; }
+  #bb { right: 25vmin; bottom: 2vmin; width: 14vmin; height: 14vmin; font-size: 18px; }
+</style>
+</head>
+<body>
+<canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
+<div id="pad">
+  <div id="dpad"><div class="arrow u"></div><div class="arrow d"></div><div class="arrow l"></div><div class="arrow r"></div><div class="knob"></div></div>
+  <div class="btn" id="bb">B</div>
+  <div class="btn" id="ba">A</div>
+</div>
+<div id="start">
+  <a id="back" href="../../">← All games</a>
+  <h1>SKY STRIKE</h1>
+  <div class="go" id="go">PLAY</div>
+  <div class="small" id="help">Keyboard: arrows or W A S D fly, Space fires and bombs, Shift or O raises the shield, M music.
+    A game controller works too.</div>
+</div>
+<script>
+  var BUILD = '@BUILD@';   // each build's files get their own address, so a cached old skystrike.js can't pair with a new .wasm
+  var touch = (window.matchMedia && matchMedia('(any-pointer: coarse)').matches) || navigator.maxTouchPoints > 0;
+  if (touch) document.getElementById('help').textContent =
+    'Left thumb flies (right: faster, left: slower, up and down). A fires low bombs and the high gun, B raises the shield.';
+  function loadFailed() { document.getElementById('go').textContent = 'COULD NOT LOAD: RELOAD THE PAGE'; }
+
+  // ---- the touch buttons: bits 0 up, 1 down, 2 left, 3 right, 4 A, 5 B (web_touch in main.c)
+  var stick = 0, btns = 0, sent = -1;
+  function send() {
+    var b = stick | btns;
+    if (b !== sent && Module.ccall) { Module.ccall('web_touch', null, ['number'], [b]); sent = b; }
+  }
+  var dpad = document.getElementById('dpad'), knob = dpad.querySelector('.knob'), stickId = null;
+  function stickAt(x, y) {
+    var r = dpad.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var dx = (x - cx) / (r.width / 2), dy = (y - cy) / (r.height / 2), d = Math.hypot(dx, dy);
+    stick = 0;
+    if (d > 0.25) {                           // eight directions: a diagonal sets both bits
+      var a = Math.atan2(dy, dx) * 180 / Math.PI;   // 0 = right, 90 = down
+      if (a > -67.5 && a < 67.5) stick |= 8;
+      if (a > 112.5 || a < -112.5) stick |= 4;
+      if (a > 22.5 && a < 157.5) stick |= 2;
+      if (a < -22.5 && a > -157.5) stick |= 1;
+    }
+    var k = Math.min(d, 1) / (d || 1);
+    knob.style.left = (35 + dx * k * 30) + '%'; knob.style.top = (35 + dy * k * 30) + '%';
+    send();
+  }
+  function stickOff() { stick = 0; stickId = null; knob.style.left = knob.style.top = '35%'; send(); }
+  dpad.addEventListener('touchstart', function (e) {
+    e.preventDefault(); var t = e.changedTouches[0]; stickId = t.identifier; stickAt(t.clientX, t.clientY);
+  }, { passive: false });
+  dpad.addEventListener('touchmove', function (e) {
+    e.preventDefault();
+    for (var i = 0; i < e.changedTouches.length; i++) if (e.changedTouches[i].identifier === stickId) stickAt(e.changedTouches[i].clientX, e.changedTouches[i].clientY);
+  }, { passive: false });
+  ['touchend', 'touchcancel'].forEach(function (n) {
+    dpad.addEventListener(n, function (e) {
+      e.preventDefault();
+      for (var i = 0; i < e.changedTouches.length; i++) if (e.changedTouches[i].identifier === stickId) stickOff();
+    }, { passive: false });
+  });
+  [['ba', 16], ['bb', 32]].forEach(function (p) {
+    var el = document.getElementById(p[0]), bit = p[1], n = 0;
+    function set(on) { btns = on ? btns | bit : btns & ~bit; el.classList.toggle('down', on); send(); }
+    el.addEventListener('touchstart', function (e) { e.preventDefault(); n += e.changedTouches.length; set(true); }, { passive: false });
+    ['touchend', 'touchcancel'].forEach(function (t) {
+      el.addEventListener(t, function (e) { e.preventDefault(); n = Math.max(0, n - e.changedTouches.length); if (!n) set(false); }, { passive: false });
+    });
+  });
+  // the game fills the page by tucking everything else into a hidden box: bring the buttons back out, over the game
+  setInterval(function () { var p = document.getElementById('pad'); if (p.parentNode !== document.body) document.body.appendChild(p); }, 500);
+
+  var Module = {
+    locateFile: function (p) { return p + '?v=' + BUILD; },
+    onAbort: loadFailed,
+    canvas: document.getElementById('canvas'),
+    print: function (t) { console.log(t); },
+    printErr: function (t) { console.warn(t); },
+    onRuntimeInitialized: function () {
+      document.getElementById('start').remove();
+      document.getElementById('canvas').focus();
+      if (touch) document.getElementById('pad').classList.add('on');
+      sent = -1; send();
+    },
+  };
+  document.getElementById('back').addEventListener('click', function (e) { e.stopPropagation(); });
+  document.getElementById('start').addEventListener('click', function () {
+    var s = document.getElementById('start');
+    if (s.classList.contains('loading')) return;
+    s.classList.add('loading');
+    document.getElementById('go').textContent = 'LOADING…';
+    var js = document.createElement('script');
+    js.src = 'skystrike.js?v=' + BUILD;
+    js.onerror = loadFailed;
+    document.body.appendChild(js);
+  });
+</script>
+</body>
+</html>
