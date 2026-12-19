@@ -6,10 +6,9 @@
 #include <string.h>
 #include "game.h"
 
-extern const arcade_game_t game_sky;
-#define sky_init game_sky.init
-#define sky_step game_sky.step
-#define sky_render game_sky.render
+#define sky_init game_init
+#define sky_step game_step
+#define sky_render game_render
 
 static uint16_t fb[SCR_W * SCR_H];
 

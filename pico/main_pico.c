@@ -122,10 +122,10 @@ static void keys_init(void) {
 static inline bool down(uint pin) { return !gpio_get(pin); }
 
 // ---------------------------------------------------------------- timing
-// The games run at a fixed rate (game_tick_hz) whatever the drawing costs: each pass runs as
+// The game runs at a fixed rate (TICK_HZ) whatever the drawing costs: each pass runs as
 // many game ticks as the clock says are due (up to MAX_CATCHUP), then draws once.
 // A slow frame costs a skipped picture, never slow motion.
-#define TICK_US     (1000000u / (uint32_t)game_tick_hz())
+#define TICK_US     (1000000u / TICK_HZ)
 #define MAX_CATCHUP 4
 
 static input_t read_keys(void) {
@@ -135,35 +135,31 @@ static input_t read_keys(void) {
     };
 }
 
-// 'b' over USB serial: run every game for a while with scripted input and print how
-// long its tick, its drawing and the LCD transfer take (all in microseconds)
+// 'b' over USB serial: scripted play, timing the tick, the drawing and the LCD transfer (us)
 static void benchmark(void) {
-    printf("\nbenchmark: game, ticks, tick avg/max, draw avg/max, lcd avg  (us; budget %lu per tick)\n", (unsigned long)TICK_US);
-    for (int g = 0; g < arcade_n_games; g++) {
-        const arcade_game_t *gm = arcade_games[g];
-        gm->init(12345);
-        uint32_t st = 0, sm = 0, dt = 0, dm = 0, lt = 0;
-        const int N = 600;
-        uint32_t r = 1;
-        input_t in = {0};
-        for (int f = 0; f < N; f++) {
-            r ^= r << 13; r ^= r >> 17; r ^= r << 5;
-            if (f % 6 == 0) in = (input_t){.left = (r & 3) == 0, .right = (r & 3) == 1, .up = (r & 12) == 0,
-                                           .down = (r & 12) == 4, .a = f < 20 ? (f & 2) : (r & 16) != 0};
-            uint32_t t0 = time_us_32();
-            gm->step(&in);
-            uint32_t t1 = time_us_32();
-            gm->render(fb);
-            uint32_t t2 = time_us_32();
-            lcd_push();
-            uint32_t t3 = time_us_32();
-            st += t1 - t0; if (t1 - t0 > sm) sm = t1 - t0;
-            dt += t2 - t1; if (t2 - t1 > dm) dm = t2 - t1;
-            lt += t3 - t2;
-        }
-        printf("%-20s %d  %5lu/%6lu  %6lu/%6lu  %5lu\n", gm->name, N, (unsigned long)(st / N), (unsigned long)sm,
-               (unsigned long)(dt / N), (unsigned long)dm, (unsigned long)(lt / N));
+    printf("\nbenchmark: ticks, tick avg/max, draw avg/max, lcd avg  (us; budget %lu per tick)\n", (unsigned long)TICK_US);
+    game_init(12345);
+    uint32_t st = 0, sm = 0, dt = 0, dm = 0, lt = 0;
+    const int N = 600;
+    uint32_t r = 1;
+    input_t in = {0};
+    for (int f = 0; f < N; f++) {
+        r ^= r << 13; r ^= r >> 17; r ^= r << 5;
+        if (f % 6 == 0) in = (input_t){.left = (r & 3) == 0, .right = (r & 3) == 1, .up = (r & 12) == 0,
+                                       .down = (r & 12) == 4, .a = f < 20 ? (f & 2) : (r & 16) != 0};
+        uint32_t t0 = time_us_32();
+        game_step(&in);
+        uint32_t t1 = time_us_32();
+        game_render(fb);
+        uint32_t t2 = time_us_32();
+        lcd_push();
+        uint32_t t3 = time_us_32();
+        st += t1 - t0; if (t1 - t0 > sm) sm = t1 - t0;
+        dt += t2 - t1; if (t2 - t1 > dm) dm = t2 - t1;
+        lt += t3 - t2;
     }
+    printf("%d  %5lu/%6lu  %6lu/%6lu  %5lu\n", N, (unsigned long)(st / N), (unsigned long)sm,
+           (unsigned long)(dt / N), (unsigned long)dm, (unsigned long)(lt / N));
     printf("benchmark done\n");
     game_init(time_us_32() ^ 0xA5A5F00Du);
 }

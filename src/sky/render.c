@@ -6,7 +6,7 @@
 static const char *const CREDITS[] = {
     "DESIGNED BY JOE JULICHER",
     "PROGRAMMED WITH CLAUDE",
-    "PICO ARCADE  2026",
+    "2026",
 };
 
 static void draw_backdrop(void) {
@@ -16,7 +16,7 @@ static void draw_backdrop(void) {
     draw_ground();
 }
 
-void sky_render(uint16_t *fb) {
+void game_render(uint16_t *fb) {
     FB = fb;
     draw_backdrop();
     screen_draw();

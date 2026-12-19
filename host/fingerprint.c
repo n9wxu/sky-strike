@@ -15,7 +15,6 @@
 #include "game.h"
 #include "gfx.h"
 
-extern const arcade_game_t game_sky;
 void game_test_god(void);
 int game_test_level(void);
 int game_test_state(void);
@@ -38,7 +37,6 @@ void sfx_engine(float speed, bool bay_open, bool on) {
     ev("eng", &speed, sizeof speed); ev("bay", &bay_open, sizeof bay_open); ev("on", &on, sizeof on);
 }
 void music(const tune_t *t) { const char *n = t ? t->name : "-"; ev("mus", n, strlen(n)); }
-void jingle(const char *mml) { ev("jin", mml, strlen(mml)); }
 
 // ---------------------------------------------------------------- inputs
 static uint32_t r = 1;
@@ -83,7 +81,7 @@ int main(int argc, char **argv) {
     r = seed * 2654435761u + 1;
     gfx_set_scale(scale);
     static uint16_t fb[SCR_W * SCR_H * 4];
-    game_sky.init(seed);
+    game_init(seed);
     int start_mission = (int)(seed % 5);       // god / sim: which mission to start on
     int picked = -1, sim_t = 0;
     for (int t = 0; t < ticks; t++) {
@@ -100,9 +98,9 @@ int main(int argc, char **argv) {
                 in = sim ? sim_input(sim_t++) : random_input(t);
             }
         }
-        game_sky.step(&in);
+        game_step(&in);
         if (god) game_test_god();
-        game_sky.render(fb);
+        game_render(fb);
         uint64_t fh = fnv(1469598103934665603ull, fb, (size_t)FB_W * FB_H * 2);
         printf("%d %d %d %016llx %016llx\n", t, game_test_state(), game_test_level(), (unsigned long long)fh, (unsigned long long)ev_hash);
     }

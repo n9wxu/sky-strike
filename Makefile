@@ -14,7 +14,7 @@ HERE    = $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 SDL     = $(or $(wildcard $(HERE)/deps/sdl3-macos26),$(shell brew --prefix sdl3 2>/dev/null || echo /opt/homebrew))
 MACMIN  = -mmacosx-version-min=26.0
 CFLAGS  = -O2 -Wall -Wextra -Wno-unused-parameter -std=gnu11 -fno-common -Isrc
-GAME    = $(wildcard src/sky/*.c) src/single.c src/gfx.c
+GAME    = $(wildcard src/sky/*.c) src/gfx.c
 SRC     = src/main.c src/synth.c $(GAME)
 HDRS    = $(wildcard src/*.h src/sky/*.h)
 APP     = build/Sky Strike.app
@@ -123,7 +123,7 @@ build/sim: host/sim.c $(GAME) pico/nosound.c $(HDRS) | build
 # the behaviour fingerprint: same output before and after a change = the game plays the same
 fingerprint: build/fingerprint
 build/fingerprint: host/fingerprint.c $(GAME) $(HDRS) | build
-	$(CC) $(CFLAGS) -DGAME_TEST -o $@ host/fingerprint.c $(filter-out src/single.c,$(GAME)) -lm
+	$(CC) $(CFLAGS) -DGAME_TEST -o $@ host/fingerprint.c $(GAME) -lm
 
 build:
 	mkdir -p build

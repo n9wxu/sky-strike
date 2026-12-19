@@ -4,8 +4,7 @@
 #include <math.h>
 
 int gfx_scale = 1;
-// 1 (Pico), 2 (RX72N and the desktop), or any even scale up to 16 for a game that can
-// draw at the screen's own resolution (arcade_game_t.hires)
+// 1 (Pico) or 2 (the desktop and the web); larger even scales also work
 void gfx_set_scale(int s) { gfx_scale = s <= 1 ? 1 : s >= 16 ? 16 : s & ~1; }
 
 // ---------------------------------------------------------------- rng

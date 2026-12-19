@@ -5,4 +5,3 @@
 __attribute__((weak)) void sfx(int id) { (void)id; }
 __attribute__((weak)) void sfx_engine(float speed, bool bay_open, bool on) { (void)speed; (void)bay_open; (void)on; }
 __attribute__((weak)) void music(const tune_t *t) { (void)t; }
-__attribute__((weak)) void jingle(const char *mml) { (void)mml; }

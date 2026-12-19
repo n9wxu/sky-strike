@@ -1,4 +1,4 @@
-// PICO ARCADE synth: MML music, layered sound effects, engine drone, stereo echo.
+// SKY STRIKE synth: MML music, layered sound effects, engine drone, stereo echo.
 //
 // ---- MML, as used by tune_t tracks and jingle()
 //   c d e f g a b   note, then + or # (sharp) or - (flat), then a length, then dots
@@ -403,9 +403,6 @@ static const layer_t SFX[SFX_COUNT][3] = {
     [SFX_JET]     = {{W_NOISE, 8000, 900, 750, .32f, 0, 4200}, {W_SAW, 220, 140, 750, .07f, 0, 900}},
     [SFX_FLAK]    = {{W_SQ, 260, 110, 95, .24f, 0, 1800}, {W_NOISE, 2400, 700, 90, .22f, 0, 3000}},
     [SFX_THUD]    = {{W_NOISE, 800, 200, 190, .45f, 0, 900}, {W_SINE, 130, 50, 160, .5f, 0}},
-    [SFX_BOARD]   = {{W_P25, 900, 1600, 60, .24f, .08f}, {W_P25, 1350, 2400, 60, .10f, .03f, 0, 0, 0, 30}},
-    [SFX_ROTATE]  = {{W_SQ, 190, 170, 28, .22f, 0, 2500}},
-    [SFX_MENU]    = {{W_P25, 1000, 1500, 40, .22f, .05f}},
 };
 #pragma GCC diagnostic pop
 // effects that are little tunes

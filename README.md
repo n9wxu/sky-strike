@@ -56,13 +56,14 @@ hash of every frame and every sound call:
 | `src/sky/levels.c` | the five missions: scenery, aircraft, targets (the `LEVELS` table) |
 | `src/sky/entities.c` | every kind of thing in the world: what it is (the `KINDS` table) and how it moves |
 | `src/sky/collide.c`, `player.c` | what happens when things meet; the ship |
-| `src/sky/sky.c` | the screens (title, play, game over, ...) and the game's tick; the `ARCADE_GAME` line |
+| `src/sky/sky.c` | the screens (title, play, game over, ...) and the game's tick: `game_init`, `game_step` |
 | `src/sky/attract.c` | the attract mode: the autopilot, high scores |
 | `src/sky/sound.c`, `music.c` | when each sound and tune plays; the music, in MML (see `src/synth.c`) |
 | `src/sky/render.c`, `draw.c`, `draw_hd.c`, `sprites.c` | the pictures: screens and HUD; each kind's picture at 240x135, and in detail at 480x270; sprite pixels |
 | `src/gfx.c` | drawing into an RGB565 framebuffer at 240x135 game pixels (1x on the Pico, 2x elsewhere), the font, random numbers |
 | `src/synth.c` | the synthesiser: MML tunes, sound effects, engine drone, echo |
-| `src/single.c` | connects the platform's `game_*` calls to the game |
+| `src/game.h` | what the game and each platform provide each other |
+| `docs/gameplay.md` | how the game plays, with its numbers: enough to port it |
 | `src/main.c` | Mac, Windows and browser: SDL3 window, keyboard, controller, touch buttons, sound |
 | `pico/` | the Pico: LCD driver (`main_pico.c`), PWM sound (`audio.c`), CMake |
 | `web/shell.html` | the browser page around the WebAssembly build |

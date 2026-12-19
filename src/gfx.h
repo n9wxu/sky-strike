@@ -1,7 +1,7 @@
 // Shared drawing, font and RNG for the games.
 //
 // Games work in game pixels: SCR_W x SCR_H (240x135). The framebuffer has gfx_scale
-// framebuffer pixels per game pixel: 1 on the Pico, 2 on the RX72N and macOS (480x270).
+// framebuffer pixels per game pixel: 1 on the Pico, 2 on the desktop and the web (480x270).
 // pset/fill_rect draw game pixels (2x2 blocks at scale 2). Sprites can carry a
 // hand-drawn double-size version (SPR2) that is used, pixel for pixel, at scale 2;
 // text is smoothed at scale 2; the *_f helpers take fractional game coordinates and

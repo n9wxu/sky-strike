@@ -1,4 +1,4 @@
-// PICO ARCADE synth: MML music, layered sound effects, engine drone, stereo echo.
+// SKY STRIKE synth: MML music, layered sound effects, engine drone, stereo echo.
 // Platform-free float DSP. The platform owns the audio thread and the locking:
 // call synth_render() from the audio callback, everything else from the game.
 #pragma once

@@ -22,4 +22,4 @@ static const tune_t *tune_now(void) {
     default:       return NULL;
     }
 }
-void sound_music(bool leaving) { music(leaving ? NULL : tune_now()); }
+void sound_music(void) { music(tune_now()); }

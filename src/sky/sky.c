@@ -11,7 +11,7 @@ typedef struct {
     bool any;               // anything held on raw
 } tick_t;
 
-enum { GO_ON, STOP, LEAVE_FOR_MENU };
+enum { GO_ON, STOP };
 
 static void remember_buttons(const input_t *in) { G.prev.a = in->a; G.prev.b = in->b; G.prev.start = in->start; }
 
@@ -20,7 +20,6 @@ static int step_title(const tick_t *t) {
     if (in->up && !G.prev.up && G.title_sel > 0) G.title_sel--;
     if (in->down && !G.prev.down && G.title_sel < NLEVELS - 1) G.title_sel++;
     if (t->a || t->start) { rng_s ^= G.frame * 2654435761u; new_game(G.title_sel); }
-    if (in->b && !G.prev.b) { G.prev.b = true; return LEAVE_FOR_MENU; }
     if (t->any) G.idle = 0;
     else if (++G.idle >= TITLE_IDLE) demo_start(0);
     return GO_ON;
@@ -99,10 +98,10 @@ bool attract_screen(void) { return SCREENS[G.state].attract; }
 bool attract_mode(void) { return G.demo || attract_screen(); }
 void screen_draw(void) { SCREENS[G.state].draw(); }
 
-static void sky_init(uint32_t seed) {
+void game_init(uint32_t seed) {
     memset(&G, 0, sizeof G);
     G.hiscore = high_scores[0].score;
-    rng_s = seed ? seed : 0x12345678u;
+    rng_s = seed ? seed : 1;
     init_stars();
     G.state = GS_TITLE;
     G.speed = SPEED_SLOW;
@@ -113,14 +112,14 @@ static bool any_press(const input_t *in) {
     return (in->a && !G.prev.a) || (in->b && !G.prev.b) || (in->start && !G.prev.start);
 }
 
-static bool sky_tick(const input_t *raw) {
+static void tick(const input_t *raw) {
     G.frame++;
     bool any = raw->a || raw->b || raw->start || raw->up || raw->down || raw->left || raw->right;
     if (attract_mode() && any_press(raw)) {
         to_title();
         remember_buttons(raw);
         sound_engine_off();
-        return false;
+        return;
     }
     sound_quiet(attract_mode());
     input_t pilot;
@@ -130,19 +129,15 @@ static bool sky_tick(const input_t *raw) {
 
     const screen_t *s = &SCREENS[G.state];
     if (s->drift) G.camx += s->drift;
-    int next = s->step(&t);
-    if (next == LEAVE_FOR_MENU) return true;
-    if (next == STOP) return false;
+    if (s->step(&t) == STOP) return;
     sound_engine();
     update_fx();
     G.prev = G.demo ? *raw : *in;
-    return false;
 }
 
-static bool sky_step(const input_t *in) {
-    bool menu = sky_tick(in);
-    sound_music(menu);
-    return menu;
+void game_step(const input_t *in) {
+    tick(in);
+    sound_music();
 }
 
 #ifdef GAME_TEST
@@ -164,6 +159,3 @@ int game_test_type(const char *name) {
     return 0;
 }
 #endif
-
-// tuned at GAME_FPS; 24 a second plays it at 80%
-ARCADE_GAME_HZ(sky, 24, 10, "SKY STRIKE", "BOMB AND SHOOT 5 MISSIONS", sky_init, sky_step, sky_render, NULL, SKY_TUNES)

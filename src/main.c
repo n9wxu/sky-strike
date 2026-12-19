@@ -84,13 +84,12 @@ static void SDLCALL audio_cb(void *ud, SDL_AudioStream *s, int additional, int t
 
 void sfx(int id) { LOCKED(synth_sfx(id)); }
 void sfx_engine(float speed, bool bay_open, bool on) { LOCKED(synth_engine(speed, bay_open, on)); }
-void jingle(const char *mml) { LOCKED(synth_jingle(mml)); }
 void music(const tune_t *t) { LOCKED(synth_music(t)); }
 
 static int check_all(void) {
     int bad = 0;
     char msg[200];
-    for (const tune_t *const *t = arcade_games[0]->tunes; t && *t; t++) {
+    for (const tune_t *const *t = SKY_TUNES; *t; t++) {
         bool ok = tune_check(*t, msg, sizeof msg);
         printf("%s %s\n", ok ? "ok " : "BAD", msg);
         bad += !ok;
@@ -211,8 +210,8 @@ static void frame(void) {
         }
         }
     }
-    // fixed-rate game ticks (game_tick_hz: the game says how many a second); draw on every display refresh
-    tick = freq / (Uint64)game_tick_hz();
+    // fixed-rate game ticks; draw on every display refresh
+    tick = freq / TICK_HZ;
     Uint64 now = SDL_GetPerformanceCounter();
     if (now - next > freq / 4) next = now;              // after a stall, don't race to catch up
     bool stepped = false;
@@ -285,7 +284,7 @@ int main(int argc, char **argv) {
     SDL_UpdateTexture(tex, NULL, fb, FB_W * 2);
 
     freq = SDL_GetPerformanceFrequency();
-    tick = freq / (Uint64)game_tick_hz();
+    tick = freq / TICK_HZ;
     next = SDL_GetPerformanceCounter();
 #ifdef __EMSCRIPTEN__
     emscripten_set_main_loop(frame, 0, false);           // the browser calls frame() for every screen refresh

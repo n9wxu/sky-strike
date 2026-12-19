@@ -1,4 +1,4 @@
-// Shared by the files of src/sky; the platform sees only game_sky (sky.c).
+// Shared by the files of src/sky; the platform sees only game.h.
 #pragma once
 #include "game.h"
 #include "gfx.h"
@@ -168,10 +168,9 @@ void sky_sfx(int id);           // silent in the attract mode
 void sound_quiet(bool q);
 void sound_engine(void);
 void sound_engine_off(void);
-void sound_music(bool leaving);
+void sound_music(void);
 
 // sky.c, render.c
 bool attract_screen(void);
 bool attract_mode(void);        // an attract page, or the demo flying
 void screen_draw(void);
-void sky_render(uint16_t *fb);

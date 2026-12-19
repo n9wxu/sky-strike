@@ -10,7 +10,7 @@ pico_sdk_init()
 
 set(SRC ${CMAKE_CURRENT_SOURCE_DIR}/../src)
 file(GLOB GAME_SRC CONFIGURE_DEPENDS ${SRC}/sky/*.c)
-add_executable(sky_strike main_pico.c audio.c nosound.c ${SRC}/single.c ${SRC}/gfx.c ${GAME_SRC})
+add_executable(sky_strike main_pico.c audio.c nosound.c ${SRC}/gfx.c ${GAME_SRC})
 target_include_directories(sky_strike PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${SRC})
 target_compile_options(sky_strike PRIVATE -Wall -O2)
 target_link_libraries(sky_strike pico_stdlib pico_multicore hardware_spi hardware_dma hardware_pwm)

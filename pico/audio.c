@@ -102,9 +102,6 @@ static void trigger(int id) {
     case SFX_START:   seq(N_START, 6, 45, W_SQ); break;
     case SFX_CLEAR:   trigger(SFX_BIGBOOM); seq(N_CLEAR, 8, 50, W_SQ); break;
     case SFX_OVER:    seq(N_OVER, 4, 50, W_TRI); break;
-    case SFX_BOARD:   tone(W_SQ, 900, 12.0f, 35, 50, 10); break;                   // chirp up: someone safe aboard
-    case SFX_ROTATE:  tone(W_SQ, 180, 0, 30, 25, 0); break;                        // click
-    case SFX_MENU:    tone(W_SQ, 1200, 0, 30, 30, 0); break;
     }
 }
 
