@@ -15,9 +15,9 @@ HERE    = $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 SDL     = $(or $(wildcard $(HERE)/deps/sdl3-macos26),$(shell brew --prefix sdl3 2>/dev/null || echo /opt/homebrew))
 MACMIN  = -mmacosx-version-min=26.0
 CFLAGS  = -O2 -Wall -Wextra -Wno-unused-parameter -std=gnu11 -fno-common -Isrc
-GAME    = $(wildcard src/sky/*.c) src/gfx.c
-SRC     = src/main.c src/synth.c $(GAME)
-HDRS    = $(wildcard src/*.h src/sky/*.h)
+GAME    = $(wildcard src/sky/*.c) src/gfx.c src/art_atlas.c
+SRC     = src/main.c src/canvas_sdl.c src/art_sheets.c src/synth.c $(GAME)
+HDRS    = $(wildcard src/*.h src/sky/*.h) res/art/sky_strike_u16.png res/art/sky_strike_u8.png
 APP     = build/Sky Strike.app
 WSDL    = $(firstword $(wildcard deps/SDL3/*/x86_64-w64-mingw32))
 WOUT    = build/win/Sky Strike
@@ -118,8 +118,8 @@ pico:
 	@ls -l build/pico/sky_strike.uf2
 
 sim: build/sim
-build/sim: host/sim.c $(GAME) pico/nosound.c $(HDRS) | build
-	$(CC) $(CFLAGS) -o $@ host/sim.c $(GAME) pico/nosound.c -lm
+build/sim: host/sim.c $(GAME) src/canvas_none.c pico/nosound.c $(HDRS) | build
+	$(CC) $(CFLAGS) -o $@ host/sim.c $(GAME) src/canvas_none.c pico/nosound.c -lm
 
 # the behaviour fingerprint: same output before and after a change = the game plays the same
 fingerprint: build/fingerprint
@@ -135,7 +135,7 @@ ART_PY = build/artvenv/bin/python
 build/artvenv: | build
 	python3 -m venv $@ && $@/bin/pip -q install pillow
 art: build/artvenv
-	$(ART_PY) art/build_sheets.py res/art docs/art/preview.png
+	$(ART_PY) art/build_sheets.py res/art docs/art/preview.png src
 	python3 tools/check_atlas.py res/art/sky_strike_u16.json res/art/sky_strike_u8.json
 
 .PHONY: all mac win web run check deploy dist pico sim fingerprint art clean

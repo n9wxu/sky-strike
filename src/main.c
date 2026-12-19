@@ -1,10 +1,10 @@
 // SKY STRIKE for Mac, Windows and the web browser: SDL3 window, keyboard, game
 // controller, touch buttons (browser), and the synth for music and sound.
 //
-// usage: skystrike [--check] [--window | --fullscreen] [--shot FILE.ppm [TICKS]]
+// usage: skystrike [--check] [--window | --fullscreen] [--shot FILE.png [TICKS [HEIGHT]]]
 //   --check    check every tune and exit (status 1 on a problem)
 //   --window / --fullscreen   start that way (otherwise: however it was last left; first run full screen)
-//   --shot     run the title for TICKS ticks (default 60) and save the picture, no window
+//   --shot     run the title for TICKS ticks (default 60) and save the picture, HEIGHT lines high (default 1080), no window
 //
 // Keys: W A S D (or arrows) move; Space = A (fire); O or Shift = B (shield); Enter = start;
 //       Esc (or F, F11, Alt+Enter) switches between window and full screen; M music; Cmd+Q quits.
@@ -19,7 +19,7 @@
 #endif
 #include "game.h"
 #include "synth.h"
-#include "gfx.h"
+#include "canvas_sdl.h"
 
 #define APP_NAME "Sky Strike"
 
@@ -98,25 +98,23 @@ static int check_all(void) {
     return bad ? 1 : 0;
 }
 
-// --shot: the title screen (or wherever TICKS ticks lead with no input) as a PPM, at 480x270
-static int shot(const char *path, int ticks) {
-    static uint16_t fb[SCR_W * 2 * SCR_H * 2];
-    gfx_set_scale(2);
+// --shot: the title screen (or wherever TICKS ticks lead with no input) as a PNG, HEIGHT lines high
+static int shot(const char *path, int ticks, int height) {
+    int width = height * SCR_W / SCR_H;
+    SDL_Surface *pic = SDL_CreateSurface(width, height, SDL_PIXELFORMAT_RGBA32);
+    SDL_Renderer *r = pic ? SDL_CreateSoftwareRenderer(pic) : NULL;
+    if (!r || !canvas_sdl_init(r, height)) { fprintf(stderr, "shot: %s\n", SDL_GetError()); return 1; }
     game_init(12345);
     input_t none = {0};
     for (int i = 0; i < ticks; i++) game_step(&none);
-    game_render(fb);
-    FILE *f = fopen(path, "wb");
-    if (!f) { perror(path); return 1; }
-    fprintf(f, "P6 %d %d 255\n", FB_W, FB_H);
-    for (int i = 0; i < FB_W * FB_H; i++) {
-        uint16_t c = fb[i];
-        unsigned char rgb[3] = {(unsigned char)((c >> 11) << 3 | (c >> 13)), (unsigned char)(((c >> 5) & 63) << 2 | ((c >> 9) & 3)),
-                                (unsigned char)((c & 31) << 3 | ((c >> 2) & 7))};
-        fwrite(rgb, 1, 3, f);
-    }
-    fclose(f);
-    return 0;
+    canvas_sdl_begin();
+    game_draw();
+    SDL_RenderPresent(r);
+    bool ok = SDL_SavePNG(pic, path);
+    if (!ok) fprintf(stderr, "%s: %s\n", path, SDL_GetError());
+    SDL_DestroyRenderer(r);
+    SDL_DestroySurface(pic);
+    return ok ? 0 : 1;
 }
 
 // ---------------------------------------------------------------- input
@@ -173,8 +171,6 @@ static input_t read_input(void) {
 // ---------------------------------------------------------------- the frame loop
 static SDL_Window *win;
 static SDL_Renderer *ren;
-static SDL_Texture *tex;
-static uint16_t fb[SCR_W * 2 * SCR_H * 2];              // 480x270: the detailed sprites
 static Uint64 freq, tick, next;
 static bool running = true;
 
@@ -214,20 +210,13 @@ static void frame(void) {
     tick = freq / TICK_HZ;
     Uint64 now = SDL_GetPerformanceCounter();
     if (now - next > freq / 4) next = now;              // after a stall, don't race to catch up
-    bool stepped = false;
     while (now >= next) {
         input_t in = read_input();
         game_step(&in);
         next += tick;
-        stepped = true;
     }
-    if (stepped) {
-        game_render(fb);
-        SDL_UpdateTexture(tex, NULL, fb, FB_W * 2);
-    }
-    SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
-    SDL_RenderClear(ren);
-    SDL_RenderTexture(ren, tex, NULL, NULL);
+    canvas_sdl_begin();
+    game_draw();
     SDL_RenderPresent(ren);
 #ifdef __EMSCRIPTEN__
     if (!running) emscripten_cancel_main_loop();
@@ -235,11 +224,17 @@ static void frame(void) {
 }
 
 // ---------------------------------------------------------------- main
+static int display_pixels_high(void) {
+    const SDL_DisplayMode *m = SDL_GetDesktopDisplayMode(SDL_GetDisplayForWindow(win));
+    return m ? (int)(m->h * m->pixel_density) : 1080;
+}
+
 int main(int argc, char **argv) {
     int want_fs = -1;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--check")) return check_all();
-        if (!strcmp(argv[i], "--shot") && i + 1 < argc) return shot(argv[i + 1], i + 2 < argc ? atoi(argv[i + 2]) : 60);
+        if (!strcmp(argv[i], "--shot") && i + 1 < argc)
+            return shot(argv[i + 1], i + 2 < argc ? atoi(argv[i + 2]) : 60, i + 3 < argc ? atoi(argv[i + 3]) : 1080);
         if (!strcmp(argv[i], "--window")) want_fs = 0;
         else if (!strcmp(argv[i], "--fullscreen")) want_fs = 1;
     }
@@ -250,7 +245,6 @@ int main(int argc, char **argv) {
     SDL_SetAppMetadata(APP_NAME, "1.0", "net.julicher.skystrike");
     settings_load();
     if (want_fs >= 0) fullscreen = want_fs;
-    gfx_set_scale(2);
 #ifdef __EMSCRIPTEN__
     fullscreen = false;
     win = SDL_CreateWindow(APP_NAME, SCR_W * 4, SCR_H * 4, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_FILL_DOCUMENT);
@@ -260,13 +254,8 @@ int main(int argc, char **argv) {
     ren = win ? SDL_CreateRenderer(win, NULL) : NULL;
     if (!win || !ren) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
     SDL_SetRenderVSync(ren, 1);
-    tex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_RGB565, SDL_TEXTUREACCESS_STREAMING, FB_W, FB_H);
-    SDL_SetTextureScaleMode(tex, SDL_SCALEMODE_NEAREST);
-#ifdef __EMSCRIPTEN__
-    // a browser window is any size (a phone too): fill as much of it as fits
-    SDL_SetRenderLogicalPresentation(ren, FB_W, FB_H, SDL_LOGICAL_PRESENTATION_LETTERBOX);
-#else
-    SDL_SetRenderLogicalPresentation(ren, FB_W, FB_H, SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
+    if (!canvas_sdl_init(ren, display_pixels_high())) { fprintf(stderr, "sprite sheet: %s\n", SDL_GetError()); return 1; }
+#ifndef __EMSCRIPTEN__
     SDL_SetWindowMinimumSize(win, SCR_W * 2, SCR_H * 2);
     if (fullscreen) { SDL_SetWindowFullscreen(win, true); SDL_HideCursor(); }
 #endif
@@ -280,8 +269,6 @@ int main(int argc, char **argv) {
 
     open_pad();
     game_init((uint32_t)SDL_GetPerformanceCounter() ^ 0xA5A5F00Du);
-    game_render(fb);
-    SDL_UpdateTexture(tex, NULL, fb, FB_W * 2);
 
     freq = SDL_GetPerformanceFrequency();
     tick = freq / TICK_HZ;

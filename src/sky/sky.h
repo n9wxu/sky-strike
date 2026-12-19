@@ -62,9 +62,12 @@ static inline bool has(const ent_t *e, int flags) { return (KINDS[e->type].flags
 
 #define MAX_ENT 110
 #define MAX_PART 140
+#define MAX_BLAST 8
+#define BLAST_TICKS_PER_FRAME 2
 #define NSTARS 36
 typedef struct { float x, y, vx, vy; uint8_t life; uint16_t col; } part_t;
 typedef struct { int16_t x, y; uint8_t layer; } star_t;
+typedef struct { float x, y; uint8_t ticks; bool big; } blast_t;   // a fireball, for the art only; x in the world
 
 // missions
 typedef struct { uint8_t upto, type; } scenery_t;   // roll 0..99 < upto; the last has upto 100
@@ -106,6 +109,7 @@ typedef struct {
     uint8_t fire_id;
     ent_t ents[MAX_ENT];
     part_t parts[MAX_PART];
+    blast_t blasts[MAX_BLAST];
     star_t stars[NSTARS];
 } sky_state_t;
 extern sky_state_t sky_state;
@@ -161,6 +165,7 @@ void demo_pilot(input_t *in);
 // fx.c
 void explode(float sx, float y, uint16_t c1, uint16_t c2, int n, float force);
 void update_fx(void);
+int blast_ticks(bool big);
 void init_stars(void);
 
 // sound.c

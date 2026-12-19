@@ -808,23 +808,73 @@
    "fills_box": true,
    "note": "at the left edge of the screen: the height under which the bomb bay opens"
   },
-  "font": {
+  "text_1": {
    "group": "text",
    "box": [
-    5,
+    9,
     7
    ],
    "frames": 50,
    "overhang": [
-    0,
-    0,
     1,
+    1,
+    2,
     1
    ],
-   "anim": "one frame per character, in the order of chars",
    "greyscale": true,
-   "note": "white, tinted by the game; each glyph sits in a 5x7 cell, advance 6",
    "chars": " !'(),-./0123456789:<=>?ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+   "font": {
+    "file": "art/fonts/Orbitron.ttf",
+    "weight": "Black",
+    "cap": 5
+   },
+   "note": "rendered from the font by art/font_art.py, not drawn: text at draw_text scale 1, cap height 5 units centred in a 7-unit cell; white face, dark outline and shadow, tinted by the game; advance from the font",
+   "first_frame_may_be_empty": true
+  },
+  "text_2": {
+   "group": "text",
+   "box": [
+    17,
+    14
+   ],
+   "frames": 50,
+   "overhang": [
+    1,
+    1,
+    3,
+    2
+   ],
+   "greyscale": true,
+   "chars": " !'(),-./0123456789:<=>?ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+   "font": {
+    "file": "art/fonts/Orbitron.ttf",
+    "weight": "Black",
+    "cap": 10
+   },
+   "note": "rendered from the font by art/font_art.py, not drawn: text at draw_text scale 2, cap height 10 units centred in a 14-unit cell; white face, dark outline and shadow, tinted by the game; advance from the font",
+   "first_frame_may_be_empty": true
+  },
+  "text_3": {
+   "group": "text",
+   "box": [
+    25,
+    21
+   ],
+   "frames": 50,
+   "overhang": [
+    2,
+    2,
+    4,
+    3
+   ],
+   "greyscale": true,
+   "chars": " !'(),-./0123456789:<=>?ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+   "font": {
+    "file": "art/fonts/Orbitron.ttf",
+    "weight": "Black",
+    "cap": 15
+   },
+   "note": "rendered from the font by art/font_art.py, not drawn: text at draw_text scale 3, cap height 15 units centred in a 21-unit cell; white face, dark outline and shadow, tinted by the game; advance from the font",
    "first_frame_may_be_empty": true
   },
   "logo_face": {
@@ -840,8 +890,12 @@
     2,
     2
    ],
-   "fills_box": true,
-   "note": "the title 'SKY STRIKE'; the game squeezes it horizontally as it spins"
+   "note": "the title 'SKY STRIKE' in the font (art/font_art.py), gold; the game squeezes it horizontally as it spins",
+   "font": {
+    "file": "art/fonts/Orbitron.ttf",
+    "weight": "Black",
+    "cap": 17.5
+   }
   },
   "logo_shadow": {
    "group": "text",
@@ -863,7 +917,12 @@
      1
     ]
    },
-   "note": "drawn under logo_face"
+   "note": "drawn under logo_face; rendered from the font (art/font_art.py)",
+   "font": {
+    "file": "art/fonts/Orbitron.ttf",
+    "weight": "Black",
+    "cap": 17.5
+   }
   }
  }
 }

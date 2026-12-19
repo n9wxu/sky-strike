@@ -1,11 +1,9 @@
-// Shared drawing, font and RNG for the games (see gfx.h for the two resolutions).
+// Shared drawing, font and RNG (gfx.h).
 #include "gfx.h"
 #include <string.h>
 #include <math.h>
 
-int gfx_scale = 1;
-// 1 (Pico) or 2 (the desktop and the web); larger even scales also work
-void gfx_set_scale(int s) { gfx_scale = s <= 1 ? 1 : s >= 16 ? 16 : s & ~1; }
+bool gfx_hires;
 
 // ---------------------------------------------------------------- rng
 uint32_t rng_s = 1;
@@ -35,7 +33,6 @@ uint16_t pal(char c) {
     case 'M': return RGB(255, 60, 200);
     case 'N': return RGB(140, 80, 30);
     case 'T': return RGB(220, 180, 120);
-    // extra shades, mostly for the detailed double-size sprites
     case 'K': return RGB(24, 24, 30);      // outline black
     case 'k': return RGB(48, 48, 58);
     case 'w': return RGB(225, 228, 238);
@@ -65,15 +62,15 @@ int spr_w(const sprite_t *s) { return (int)strlen(s->rows[0]); }
 uint16_t *FB;
 
 void fill_rect(int x, int y, int w, int h, uint16_t c) {
+    if (gfx_hires) { canvas_rect((float)x, (float)y, (float)w, (float)h, c); return; }
     if (x < 0) { w += x; x = 0; }
     if (y < 0) { h += y; y = 0; }
     if (x + w > SCR_W) w = SCR_W - x;
     if (y + h > SCR_H) h = SCR_H - y;
     if (w <= 0 || h <= 0) return;
-    int s = gfx_scale;
-    for (int j = y * s; j < (y + h) * s; j++) {
-        uint16_t *p = FB + j * FB_W + x * s;
-        for (int i = 0; i < w * s; i++) p[i] = c;
+    for (int j = y; j < y + h; j++) {
+        uint16_t *p = FB + j * SCR_W + x;
+        for (int i = 0; i < w; i++) p[i] = c;
     }
 }
 
@@ -85,31 +82,25 @@ static uint16_t mix565(uint16_t a, uint16_t b, int k, int n) {   // a + (b - a) 
 }
 
 void fill_gradient_v(int y0, int y1, uint16_t c0, uint16_t c1) {
-    int s = gfx_scale, n = (y1 - y0) * s;
-    if (n <= 0) return;
+    if (gfx_hires) { canvas_gradient_v((float)y0, (float)y1, c0, c1); return; }
+    int n = y1 - y0;
     for (int j = 0; j < n; j++) {
-        int hy = y0 * s + j;
-        if (hy < 0 || hy >= FB_H) continue;
-        uint16_t c = mix565(c0, c1, j, n), *p = FB + hy * FB_W;
-        for (int i = 0; i < FB_W; i++) p[i] = c;
+        int y = y0 + j;
+        if (y < 0 || y >= SCR_H) continue;
+        uint16_t c = mix565(c0, c1, j, n), *p = FB + y * SCR_W;
+        for (int i = 0; i < SCR_W; i++) p[i] = c;
     }
 }
 
 // flip: mirror horizontally. tint: if nonzero, every pixel drawn in this colour.
 void draw_sprite(const sprite_t *s, float x, float y, bool flip, uint16_t tint) {
-    int sc = gfx_scale;
-    int hx = (int)floorf(x * sc + 0.5f), hy = (int)floorf(y * sc + 0.5f);
-    int px = sc;                                    // framebuffer pixels per sprite pixel
-    if (sc >= 2 && s->hi) { s = s->hi; px = sc / 2; }
+    int px = (int)floorf(x + 0.5f), py = (int)floorf(y + 0.5f);
     int w = spr_w(s);
     for (int j = 0; j < s->h; j++) {
         const char *row = s->rows[j];
         for (int i = 0; i < w && row[i]; i++) {
             char ch = row[flip ? (w - 1 - i) : i];
-            if (ch == '.') continue;
-            uint16_t c = tint ? tint : pal(ch);
-            for (int dy = 0; dy < px; dy++)
-                for (int dx = 0; dx < px; dx++) hpset(hx + i * px + dx, hy + j * px + dy, c);
+            if (ch != '.') pset(px + i, py + j, tint ? tint : pal(ch));
         }
     }
 }
@@ -132,30 +123,6 @@ static const uint8_t FONT[][5] = {
     {0x01,0x01,0x7F,0x01,0x01},{0x3F,0x40,0x40,0x40,0x3F},{0x1F,0x20,0x40,0x20,0x1F},{0x3F,0x40,0x38,0x40,0x3F},
     {0x63,0x14,0x08,0x14,0x63},{0x07,0x08,0x70,0x08,0x07},{0x61,0x51,0x49,0x45,0x43},
 };
-// EPX-smoothed 10x14 glyphs for scale 2, built on first use: row bits, bit 0 = left
-static uint16_t HI_FONT[sizeof FONT / sizeof FONT[0]][14];
-static bool hi_font_ready;
-static bool glyph_px(const uint8_t *g, int x, int y) {
-    return x >= 0 && x < 5 && y >= 0 && y < 7 && (g[x] >> y & 1);
-}
-static void build_hi_font(void) {
-    for (unsigned k = 0; k < sizeof FONT / sizeof FONT[0]; k++) {
-        const uint8_t *g = FONT[k];
-        for (int y = 0; y < 7; y++)
-            for (int x = 0; x < 5; x++) {
-                bool P = glyph_px(g, x, y), A = glyph_px(g, x, y - 1), B = glyph_px(g, x + 1, y);
-                bool C = glyph_px(g, x - 1, y), D = glyph_px(g, x, y + 1);
-                bool p1 = P, p2 = P, p3 = P, p4 = P;
-                if (C == A && C != D && A != B) p1 = A;
-                if (A == B && A != C && B != D) p2 = B;
-                if (D == C && D != B && C != A) p3 = C;
-                if (B == D && B != A && D != C) p4 = D;
-                HI_FONT[k][y * 2]     |= (uint16_t)((p1 << (x * 2)) | (p2 << (x * 2 + 1)));
-                HI_FONT[k][y * 2 + 1] |= (uint16_t)((p3 << (x * 2)) | (p4 << (x * 2 + 1)));
-            }
-    }
-    hi_font_ready = true;
-}
 static int glyph_index(int ch) {
     if (ch >= 'a' && ch <= 'z') ch -= 32;
     return (ch < 32 || ch > 90) ? -1 : ch - 32;
@@ -169,77 +136,57 @@ bool text_pixel(const char *s, float u, float v) {
     if (k < 0) return false;
     float gx = u - cell * 6;
     if (gx >= 5) return false;
-    if (gfx_scale >= 2) {
-        if (!hi_font_ready) build_hi_font();
-        return HI_FONT[k][(int)(v * 2)] >> (int)(gx * 2) & 1;
-    }
     return FONT[k][(int)gx] >> (int)v & 1;
 }
 
-int text_w(const char *s, int scale) { return (int)strlen(s) * 6 * scale - scale; }
-void draw_text(int x, int y, const char *s, uint16_t c, int scale) {
-    if (gfx_scale >= 2 && !hi_font_ready) build_hi_font();
-    int px = scale * gfx_scale / 2, hs = gfx_scale;       // framebuffer pixels per smoothed-glyph pixel
-    for (; *s; s++, x += 6 * scale) {
-        int k = glyph_index(*s);
-        if (k < 0) continue;
-        if (gfx_scale >= 2) {
-            // smoothed glyph: each of its 10x14 pixels is px x px framebuffer pixels
-            for (int j = 0; j < 14; j++)
-                for (int i = 0; i < 10; i++)
-                    if (HI_FONT[k][j] >> i & 1)
-                        for (int dy = 0; dy < px; dy++)
-                            for (int dx = 0; dx < px; dx++) hpset(x * hs + i * px + dx, y * hs + j * px + dy, c);
-            continue;
-        }
-        const uint8_t *g = FONT[k];
-        for (int i = 0; i < 5; i++)
-            for (int j = 0; j < 7; j++)
-                if (g[i] >> j & 1) fill_rect(x + i * scale, y + j * scale, scale, scale, c);
+static int art_char(char ch) {
+    const char *at = strchr(ART_FONT_CHARS, ch >= 'a' && ch <= 'z' ? ch - 32 : ch);
+    return at && *at ? (int)(at - ART_FONT_CHARS) : -1;
+}
+
+static int art_text_size(int scale) { return scale < ART_TEXT_SIZES ? scale : ART_TEXT_SIZES; }
+
+static float art_advance(char ch, int scale) {
+    int k = art_char(ch), size = art_text_size(scale);
+    return k < 0 ? 0 : ART_TEXT_ADVANCE[size - 1][k] * (float)scale / (float)size;
+}
+
+static float art_text_w(const char *s, int scale) {
+    float w = 0;
+    for (; *s; s++) w += art_advance(*s, scale);
+    return w;
+}
+
+int text_w(const char *s, int scale) {
+    if (gfx_hires) return (int)ceilf(art_text_w(s, scale));
+    return (int)strlen(s) * 6 * scale - scale;
+}
+
+static void draw_text_art(float x, int y, const char *s, uint16_t c, int scale) {
+    int size = art_text_size(scale);
+    float k = (float)scale / (float)size;
+    for (; *s; x += art_advance(*s, scale), s++) {
+        int frame = art_char(*s);
+        if (frame <= 0) continue;
+        canvas_art(&(art_draw_t){.asset = ART_TEXT_1 + size - 1, .frame = frame, .x = x, .y = (float)y,
+                                 .sx = k, .sy = k, .show = 1, .tint = c});
     }
+}
+
+static void draw_glyph(int x, int y, char ch, uint16_t c, int scale) {
+    int k = glyph_index(ch);
+    if (k < 0) return;
+    const uint8_t *g = FONT[k];
+    for (int i = 0; i < 5; i++)
+        for (int j = 0; j < 7; j++)
+            if (g[i] >> j & 1) fill_rect(x + i * scale, y + j * scale, scale, scale, c);
+}
+
+void draw_text(int x, int y, const char *s, uint16_t c, int scale) {
+    if (gfx_hires) { draw_text_art((float)x, y, s, c, scale); return; }
+    for (; *s; s++, x += 6 * scale) draw_glyph(x, y, *s, c, scale);
 }
 void draw_text_c(int y, const char *s, uint16_t c, int scale) {
+    if (gfx_hires) { draw_text_art((SCR_W - art_text_w(s, scale)) / 2, y, s, c, scale); return; }
     draw_text((SCR_W - text_w(s, scale)) / 2, y, s, c, scale);
-}
-
-
-// ---------------------------------------------------------------- fractional, full-resolution drawing
-static inline int fbx(float v) { return (int)floorf(v * gfx_scale + 0.5f); }
-
-void pset_f(float x, float y, uint16_t c) { hpset(fbx(x), fbx(y), c); }
-
-void line_f(float x0, float y0, float x1, float y1, uint16_t c) {
-    int ax = fbx(x0), ay = fbx(y0), bx = fbx(x1), by = fbx(y1);
-    int dx = bx > ax ? bx - ax : ax - bx, sx = ax < bx ? 1 : -1;
-    int dy = by > ay ? ay - by : by - ay, sy = ay < by ? 1 : -1;
-    int e = dx + dy;
-    for (;;) {
-        hpset(ax, ay, c);
-        if (ax == bx && ay == by) break;
-        int e2 = 2 * e;
-        if (e2 >= dy) { e += dy; ax += sx; }
-        if (e2 <= dx) { e += dx; ay += sy; }
-    }
-}
-
-void disc_f(float cx, float cy, float r, uint16_t c) {
-    float s = (float)gfx_scale, R = r * s + 0.35f;
-    int x0 = (int)floorf((cx - r) * s), x1 = (int)ceilf((cx + r) * s);
-    int y0 = (int)floorf((cy - r) * s), y1 = (int)ceilf((cy + r) * s);
-    for (int y = y0; y <= y1; y++)
-        for (int x = x0; x <= x1; x++) {
-            float dx = x + 0.5f - cx * s, dy = y + 0.5f - cy * s;
-            if (dx * dx + dy * dy <= R * R) hpset(x, y, c);
-        }
-}
-
-void ring_f(float cx, float cy, float r, uint16_t c) {
-    float s = (float)gfx_scale, R = r * s + 0.35f, Ri = R - 1.0f;
-    int x0 = (int)floorf((cx - r) * s) - 1, x1 = (int)ceilf((cx + r) * s) + 1;
-    int y0 = (int)floorf((cy - r) * s) - 1, y1 = (int)ceilf((cy + r) * s) + 1;
-    for (int y = y0; y <= y1; y++)
-        for (int x = x0; x <= x1; x++) {
-            float dx = x + 0.5f - cx * s, dy = y + 0.5f - cy * s, d = dx * dx + dy * dy;
-            if (d <= R * R && d >= Ri * Ri) hpset(x, y, c);
-        }
 }

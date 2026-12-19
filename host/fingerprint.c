@@ -1,9 +1,10 @@
 // Behaviour fingerprint: plays the game through scripted scenarios and prints one line per
-// tick with a hash of the rendered frame and of every sound call made during the tick.
-// Two builds that print the same lines play the same game, pixel for pixel and sound for
+// tick with a hash of the picture and of every sound call made during the tick. The picture
+// is the 240x135 framebuffer (DRAW 1) or every canvas call game_draw() makes (DRAW hd).
+// Two builds that print the same lines play the same game, picture for picture and sound for
 // sound, so a refactor can prove it changed nothing (tools/fingerprint.sh compares builds).
 //
-// usage: fingerprint SCENARIO SEED SCALE TICKS
+// usage: fingerprint SCENARIO SEED DRAW TICKS
 //   attract   no input at all: the title, then the attract-mode demo flights and pages, over and over
 //   god       random stick and buttons through every mission, the ship never dies (GAME_TEST hook)
 //   mortal    random stick and buttons; game over, back to the title, start again
@@ -13,7 +14,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "game.h"
-#include "gfx.h"
+#include "canvas.h"
 
 void game_test_god(void);
 int game_test_level(void);
@@ -37,6 +38,21 @@ void sfx_engine(float speed, bool bay_open, bool on) {
     ev("eng", &speed, sizeof speed); ev("bay", &bay_open, sizeof bay_open); ev("on", &on, sizeof on);
 }
 void music(const tune_t *t) { const char *n = t ? t->name : "-"; ev("mus", n, strlen(n)); }
+
+// the high-resolution picture: each call folded into the frame's hash
+static uint64_t canvas_hash;
+static void draw_call(const char *tag, const float *v, int n, int k0, int k1) {
+    canvas_hash = fnv(canvas_hash, tag, strlen(tag));
+    canvas_hash = fnv(canvas_hash, v, sizeof *v * (size_t)n);
+    canvas_hash = fnv(canvas_hash, &k0, sizeof k0);
+    canvas_hash = fnv(canvas_hash, &k1, sizeof k1);
+}
+void canvas_art(const art_draw_t *d) {
+    float v[5] = {d->x, d->y, d->sx, d->sy, d->show};
+    draw_call("art", v, 5, d->asset * 1000 + d->frame, d->tint | d->flip << 16 | d->flash << 17);
+}
+void canvas_rect(float x, float y, float w, float h, uint16_t c) { draw_call("rect", (float[]){x, y, w, h}, 4, c, 0); }
+void canvas_gradient_v(float y0, float y1, uint16_t top, uint16_t bottom) { draw_call("grad", (float[]){y0, y1}, 2, top, bottom); }
 
 // ---------------------------------------------------------------- inputs
 static uint32_t r = 1;
@@ -72,15 +88,15 @@ static input_t sim_input(int f) {
 }
 
 int main(int argc, char **argv) {
-    if (argc < 5) { fprintf(stderr, "usage: fingerprint attract|god|mortal|sim SEED SCALE TICKS\n"); return 2; }
+    if (argc < 5) { fprintf(stderr, "usage: fingerprint attract|god|mortal|sim SEED 1|hd TICKS\n"); return 2; }
     const char *sc = argv[1];
     uint32_t seed = (uint32_t)strtoul(argv[2], NULL, 10);
-    int scale = atoi(argv[3]), ticks = atoi(argv[4]);
+    bool hires = !strcmp(argv[3], "hd");
+    int ticks = atoi(argv[4]);
     bool attract = !strcmp(sc, "attract"), god = !strcmp(sc, "god"), mortal = !strcmp(sc, "mortal"), sim = !strcmp(sc, "sim");
     if (!attract && !god && !mortal && !sim) { fprintf(stderr, "unknown scenario %s\n", sc); return 2; }
     r = seed * 2654435761u + 1;
-    gfx_set_scale(scale);
-    static uint16_t fb[SCR_W * SCR_H * 4];
+    static uint16_t fb[SCR_W * SCR_H];
     game_init(seed);
     int start_mission = (int)(seed % 5);       // god / sim: which mission to start on
     int picked = -1, sim_t = 0;
@@ -100,8 +116,10 @@ int main(int argc, char **argv) {
         }
         game_step(&in);
         if (god) game_test_god();
-        game_render(fb);
-        uint64_t fh = fnv(1469598103934665603ull, fb, (size_t)FB_W * FB_H * 2);
+        canvas_hash = 1469598103934665603ull;
+        if (hires) game_draw();
+        else game_render(fb);
+        uint64_t fh = hires ? canvas_hash : fnv(1469598103934665603ull, fb, sizeof fb);
         printf("%d %d %d %016llx %016llx\n", t, game_test_state(), game_test_level(), (unsigned long long)fh, (unsigned long long)ev_hash);
     }
     return 0;

@@ -88,17 +88,20 @@ The game handles some things itself, so do not draw them:
 
 ## Greyscale assets
 
-The assets marked `greyscale` are the particles, `fuel_fill` and `font`. Draw them in grey to
-white only; the game colours them. Their alpha carries the shape.
+The assets marked `greyscale` are the particles and `fuel_fill` (and the text, which is not
+drawn: see below). Draw them in grey to white only; the game colours them. Their alpha carries
+the shape.
 
 ## Text
 
-- `font` has one frame per character, in the order of its `chars` string.
-- Each glyph is designed in a 5x7-unit cell and drawn with an advance of 6 units, so space the
-  letters to look right at that advance.
-- Use a bold, square, arcade style that matches the logo.
-- `logo_face` and `logo_shadow` together make the title "SKY STRIKE". The face is yellow, and
-  the shadow is orange, offset one unit down-right.
+Don't draw the text or the logo. `text_1`, `text_2`, `text_3`, `logo_face` and `logo_shadow`
+carry a `font` entry, and `art/font_art.py` renders them from that font (Orbitron Black, in
+`art/fonts/`, under the SIL Open Font License):
+
+- `text_N` has one frame per character, in the order of its `chars` string, for text drawn at
+  scale N. The face is white to grey with a dark outline and shadow; the game tints it.
+- `logo_face` and `logo_shadow` together make the title "SKY STRIKE". The face is gold, and
+  the shadow is orange, offset down-right.
 
 ## What to deliver
 

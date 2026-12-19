@@ -33,14 +33,17 @@ Raspberry Pi Pico + Waveshare Pico-LCD-1.14 (needs the [Pico SDK](https://github
 Sound on the Pico is PWM on GP26 through an RC filter into an LM386 (see `pico/audio.c`).
 
 Other targets: `make check` (every tune parses and its tracks line up), `make sim` (`build/sim OUTDIR
-MISSION FRAMES EVERY` runs a mission off-screen and saves pictures as PPM), `make fingerprint` (see below). To have `make win` copy the
+MISSION FRAMES EVERY` runs a mission off-screen and saves 240x135 pictures as PPM), `make fingerprint` (see below),
+`make art` (the sprite sheets). `build/skystrike --shot FILE.png [TICKS [HEIGHT]]` saves the full-resolution picture
+after TICKS ticks, HEIGHT lines high. To have `make win` copy the
 Windows build to another PC's shared folder, put `DEPLOY = /path/to/folder` in `local.mk`.
 
 ## Checking that a change changed nothing
 
-A clean-up should leave the game exactly as it was. `tools/fingerprint.sh` plays 28 scripted games
-(the attract mode, every mission with and without an invincible ship, at both resolutions) and keeps a
-hash of every frame and every sound call:
+A clean-up should leave the game exactly as it was. `tools/fingerprint.sh` plays 21 scripted games
+(the attract mode, every mission with and without an invincible ship) twice, once drawing the Pico's
+240x135 picture and once drawing at full resolution, and keeps a hash of every frame (at full resolution:
+of every drawing call) and every sound call:
 
     git archive HEAD | (mkdir -p /tmp/before && tar -x -C /tmp/before)
     make -C /tmp/before build/fingerprint && tools/fingerprint.sh /tmp/fp-before /tmp/before/build/fingerprint
@@ -59,13 +62,16 @@ hash of every frame and every sound call:
 | `src/sky/sky.c` | the screens (title, play, game over, ...) and the game's tick: `game_init`, `game_step` |
 | `src/sky/attract.c` | the attract mode: the autopilot, high scores |
 | `src/sky/sound.c`, `music.c` | when each sound and tune plays; the music, in MML (see `src/synth.c`) |
-| `src/sky/render.c`, `draw.c`, `draw_hd.c`, `sprites.c` | the pictures: screens and HUD; each kind's picture at 240x135, and in detail at 480x270; sprite pixels |
-| `src/gfx.c` | drawing into an RGB565 framebuffer at 240x135 game pixels (1x on the Pico, 2x elsewhere), the font, random numbers |
+| `src/sky/render.c`, `draw.c`, `sprites.c` | the pictures: screens and HUD; each kind's picture at the Pico's 240x135; its sprite pixels |
+| `src/sky/draw_art.c` | each kind's picture at the display's own resolution: which asset of the sprite sheet, which frame |
+| `src/gfx.c` | drawing at 240x135 game pixels into an RGB565 framebuffer (the Pico), or through `canvas.h` (`gfx_hires`, text in Orbitron with its own spacing); the Pico's 5x7 font; random numbers |
+| `src/canvas.h`, `canvas_sdl.c` | the full-resolution picture: asset frames, rectangles and gradients in game units, drawn by SDL's GPU renderer |
+| `src/art.h`, `art_atlas.c`, `art_sheets.c` | the sprite sheets' asset ids and frames (made by `make art`), and the sheets built into the program |
 | `src/synth.c` | the synthesiser: MML tunes, sound effects, engine drone, echo |
 | `src/game.h` | what the game and each platform provide each other |
 | `docs/gameplay.md` | how the game plays, with its numbers: enough to port it |
 | `docs/art/` | the sprite-sheet brief and `assets.json`, the list of every graphic; `preview.png` shows them all |
-| `art/` | the art as code: `atlas_art.py` draws each asset as SVG; `build_sheets.py` makes `res/art/` (`make art`) |
+| `art/` | the art as code: `atlas_art.py` draws each asset as SVG; `font_art.py` renders the text and logo from `fonts/` (Orbitron, SIL Open Font License, `fonts/OFL.txt`); `build_sheets.py` makes `res/art/` (`make art`) |
 | `res/art/` | the sprite sheets and atlases, at 16 and 8 px per game unit |
 | `src/main.c` | Mac, Windows and browser: SDL3 window, keyboard, controller, touch buttons, sound |
 | `pico/` | the Pico: LCD driver (`main_pico.c`), PWM sound (`audio.c`), CMake |

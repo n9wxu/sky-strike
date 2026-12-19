@@ -16,7 +16,6 @@ void bomb_heading(int age, float *c, float *s) {
 }
 
 void draw_tower(int x, int y, int h, uint16_t tint) {
-    if (HD) { draw_tower_hd(x, y, h, tint); return; }
     uint16_t c1 = tint ? tint : C_RED, c2 = tint ? tint : RGB(230, 230, 230);
     for (int j = 2; j < h; j++) {
         uint16_t c = ((j / 6) & 1) ? c2 : c1;
@@ -31,7 +30,6 @@ void draw_tower(int x, int y, int h, uint16_t tint) {
 }
 
 void draw_icbm(int x, int y, int w, int h, uint16_t tint, bool big) {
-    if (HD) { draw_icbm_hd(x, y, w, h, tint, big); return; }
     int cx = x + w / 2;
     int body = big ? 2 : 1;
     for (int j = 0; j < h; j++) {
@@ -50,7 +48,6 @@ void draw_icbm(int x, int y, int w, int h, uint16_t tint, bool big) {
 }
 
 static void draw_bomb(int cx, int cy, int age) {
-    if (HD) { draw_bomb_hd(cx, cy, age); return; }
     float c, s;
     bomb_heading(age, &c, &s);
     for (int py = -5; py <= 5; py++)
@@ -67,7 +64,6 @@ static void draw_bomb(int cx, int cy, int age) {
 }
 
 static void draw_fire(const ent_t *e, int sx) {
-    if (HD) { draw_fire_hd(e, sx); return; }
     float k = (float)e->t / FIRE_TICKS;
     for (int i = 0; i < e->w; i++) {
         uint32_t h32 = (uint32_t)(i * 2654435761u) ^ (G.frame * 40503u) ^ ((uint32_t)e->state << 20);
@@ -91,8 +87,7 @@ static void art_radar(const ent_t *e, int sx, int y, uint16_t tint) {
 static void art_icbm(const ent_t *e, int sx, int y, uint16_t tint) { draw_icbm(sx, y, e->w, e->h, tint, false); }
 static void art_bigicbm(const ent_t *e, int sx, int y, uint16_t tint) {
     draw_icbm(sx, y, e->w, e->h, tint, true);
-    if (HD) draw_launch_pad_hd(sx, e->w);
-    else fill_rect(sx - 4, GROUND_Y - 2, e->w + 8, 2, C_STEEL);
+    fill_rect(sx - 4, GROUND_Y - 2, e->w + 8, 2, C_STEEL);
 }
 static void art_tank(const ent_t *e, int sx, int y, uint16_t tint) {
     draw_sprite(tank_sprite(), sx, y, false, tint);
@@ -100,31 +95,26 @@ static void art_tank(const ent_t *e, int sx, int y, uint16_t tint) {
 static void art_balloon(const ent_t *e, int sx, int y, uint16_t tint) {
     draw_sprite(&SPR_BALLOON, sx, y, false, tint);
     if (!((G.frame / 3) & 1)) return;
-    if (HD) draw_balloon_burner_hd(sx, y);
-    else pset(sx + 4, y + 7, C_YELLOW);
+    pset(sx + 4, y + 7, C_YELLOW);
 }
 static void art_gmissile(const ent_t *e, int sx, int y, uint16_t tint) {
-    if (HD) { draw_missile_hd(e, sx, y); return; }
     float vl = sqrtf(e->vx * e->vx + e->vy * e->vy) + 0.001f, ux = e->vx / vl, uy = e->vy / vl;
     for (int k = 0; k < 5; k++) pset(sx + 1 + (int)(ux * (k - 2)), y + 1 + (int)(uy * (k - 2)), k == 4 ? C_RED : RGB(230, 230, 230));
     if (e->t > 0) pset(sx + 1 - (int)(ux * 4), y + 1 - (int)(uy * 4), (G.frame & 1) ? C_YELLOW : C_ORANGE);
 }
 static void bullet(const ent_t *e, int sx, int y, uint16_t c) {
-    if (HD) draw_bullet_hd(sx, y, e->w, c);
-    else fill_rect(sx, y, e->w, 1, c);
+    fill_rect(sx, y, e->w, 1, c);
 }
 static void art_pbullet(const ent_t *e, int sx, int y, uint16_t tint) { bullet(e, sx, y, C_YELLOW); }
 static void art_ebullet(const ent_t *e, int sx, int y, uint16_t tint) { bullet(e, sx, y, RGB(255, 60, 200)); }
 static void art_bomb(const ent_t *e, int sx, int y, uint16_t tint) { draw_bomb(sx + e->w / 2, y + e->h / 2, e->t); }
 static void art_package(const ent_t *e, int sx, int y, uint16_t tint) {
-    if (HD) { draw_package_hd(sx, y); return; }
     fill_rect(sx, y, 5, 3, RGB(140, 80, 30));
     pset(sx + 1, y + 1, C_YELLOW); pset(sx + 3, y + 1, C_YELLOW);
 }
 static void art_fire(const ent_t *e, int sx, int y, uint16_t tint) { draw_fire(e, sx); }
 static void art_flak(const ent_t *e, int sx, int y, uint16_t tint) {
-    if (HD) draw_flak_hd(sx, y);
-    else fill_rect(sx, y, 2, 2, (G.frame & 2) ? C_WHITE : RGB(255, 60, 30));
+    fill_rect(sx, y, 2, 2, (G.frame & 2) ? C_WHITE : RGB(255, 60, 30));
 }
 
 // layer: 0 scenery, 1 tanks, 2 fires; then everything in screen coordinates
@@ -146,6 +136,7 @@ static const art_t ART[E_COUNT] = {
 };
 
 static void draw_entity(const ent_t *e) {
+    if (gfx_hires) { draw_entity_art(e, ent_sx(e), e->y, e->flash != 0); return; }
     int sx = (int)(ent_sx(e) + 0.5f), y = (int)(e->y + 0.5f);
     uint16_t tint = e->flash ? C_WHITE : 0;
     const art_t *a = &ART[e->type];
@@ -163,9 +154,10 @@ void draw_entities(void) {
         if (G.ents[i].type != E_NONE && !G.ents[i].world) draw_entity(&G.ents[i]);
 }
 
-void draw_ship(int x, int y, int bay) {
+void draw_ship(float fx, float fy, int bay) {
+    if (gfx_hires) { draw_ship_art(fx, fy, bay); return; }
+    int x = (int)fx, y = (int)fy;
     draw_sprite(&SPR_SHIP, x, y, false, 0);
-    if (HD) { draw_ship_hd(x, y, bay); return; }
     pset(x - 1, y + 3, (G.frame & 2) ? C_YELLOW : C_ORANGE);
     if (G.frame & 1) pset(x - 2, y + 3, C_ORANGE);
     int n = bay_door_steps(bay);
@@ -175,8 +167,9 @@ void draw_ship(int x, int y, int bay) {
     }
 }
 
-void draw_shield(int x, int y) {
-    if (HD) { draw_shield_hd(x, y); return; }
+void draw_shield(float fx, float fy) {
+    if (gfx_hires) { draw_shield_art(fx, fy); return; }
+    int x = (int)fx, y = (int)fy;
     int cx = x + SHIP_W / 2, cy = y + 3, rx = 13, ry = 7;
     uint16_t c = shield_bright() ? C_CYAN : C_BLUE;
     for (int i = -rx; i <= rx; i++) {
@@ -190,14 +183,14 @@ void draw_shield(int x, int y) {
 }
 
 void draw_bomb_line(void) {
-    if (HD) { draw_bomb_line_hd(); return; }
+    if (gfx_hires) { draw_bomb_line_art(); return; }
     for (int y = BOMB_LINE; y < BOMB_LINE + 3; y++) pset(0, y, C_ORANGE);
 }
 
 void draw_ground(void) {
     const level_t *L = (G.state == GS_TITLE || attract_screen()) ? &LEVELS[0] : LV();
+    if (gfx_hires) { draw_ground_art(L); return; }
     int cam = (int)G.camx;
-    if (HD) { draw_ground_hd(L, cam); return; }
     for (int x = 0; x < SCR_W; x++) {
         int wx = x + cam;
         uint16_t top = ((wx >> 2) & 1) ? L->g1 : L->g2;
@@ -209,8 +202,8 @@ void draw_ground(void) {
 }
 
 void draw_stars(void) {
+    if (gfx_hires) { draw_stars_art(); return; }
     int cam = (int)G.camx;
-    if (HD) { draw_stars_hd(cam); return; }
     for (int i = 0; i < NSTARS; i++) {
         int layer = G.stars[i].layer;
         uint16_t c = layer == 3 ? RGB(200, 200, 255) : layer == 2 ? RGB(110, 110, 160) : RGB(60, 60, 100);
@@ -219,10 +212,9 @@ void draw_stars(void) {
 }
 
 void draw_particles(void) {
+    if (gfx_hires) { draw_blasts_art(); draw_particles_art(); return; }
     for (int i = 0; i < MAX_PART; i++) {
         const part_t *p = &G.parts[i];
-        if (!p->life) continue;
-        if (HD) draw_particle_hd(p);
-        else pset((int)(p->x - G.camx), (int)p->y, p->col);
+        if (p->life) pset((int)(p->x - G.camx), (int)p->y, p->col);
     }
 }

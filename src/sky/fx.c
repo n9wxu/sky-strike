@@ -1,7 +1,18 @@
 #include "sky.h"
+#include "art.h"
+
+int blast_ticks(bool big) {
+    return ART_ASSETS[big ? ART_EXPLOSION_LARGE : ART_EXPLOSION_SMALL].frames * BLAST_TICKS_PER_FRAME;
+}
+
+static void add_blast(float x, float y, bool big) {
+    for (int i = 0; i < MAX_BLAST; i++)
+        if (!G.blasts[i].ticks) { G.blasts[i] = (blast_t){x, y, (uint8_t)blast_ticks(big), big}; return; }
+}
 
 // sx: screen x; the particles live in the world
 void explode(float sx, float y, uint16_t c1, uint16_t c2, int n, float force) {
+    if (n >= 8) add_blast(sx + G.camx, y, n >= 40);
     for (int k = 0; k < n; k++) {
         for (int i = 0; i < MAX_PART; i++) {
             if (G.parts[i].life == 0) {
@@ -17,6 +28,8 @@ void explode(float sx, float y, uint16_t c1, uint16_t c2, int n, float force) {
 }
 
 void update_fx(void) {
+    for (int i = 0; i < MAX_BLAST; i++)
+        if (G.blasts[i].ticks) G.blasts[i].ticks--;
     for (int i = 0; i < MAX_PART; i++) {
         part_t *p = &G.parts[i];
         if (!p->life) continue;
