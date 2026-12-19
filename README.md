@@ -33,16 +33,33 @@ Raspberry Pi Pico + Waveshare Pico-LCD-1.14 (needs the [Pico SDK](https://github
 Sound on the Pico is PWM on GP26 through an RC filter into an LM386 (see `pico/audio.c`).
 
 Other targets: `make check` (every tune parses and its tracks line up), `make sim` (`build/sim OUTDIR
-MISSION FRAMES EVERY` runs a mission off-screen and saves pictures as PPM). To have `make win` copy the
+MISSION FRAMES EVERY` runs a mission off-screen and saves pictures as PPM), `make fingerprint` (see below). To have `make win` copy the
 Windows build to another PC's shared folder, put `DEPLOY = /path/to/folder` in `local.mk`.
+
+## Checking that a change changed nothing
+
+A clean-up should leave the game exactly as it was. `tools/fingerprint.sh` plays 28 scripted games
+(the attract mode, every mission with and without an invincible ship, at both resolutions) and keeps a
+hash of every frame and every sound call:
+
+    git archive HEAD | (mkdir -p /tmp/before && tar -x -C /tmp/before)
+    make -C /tmp/before build/fingerprint && tools/fingerprint.sh /tmp/fp-before /tmp/before/build/fingerprint
+    make build/fingerprint && tools/fingerprint.sh /tmp/fp-after
+    tools/fingerprint.sh --compare /tmp/fp-before /tmp/fp-after     # "0 differ", or the first tick that does
 
 ## Layout
 
 | Where | What it is |
 |---|---|
-| `src/sky.c` | the whole game: rules, autopilot for the attract mode, and drawing |
-| `src/music.c` | the music, written in MML (see `src/synth.c` for the notation) |
-| `src/sprites_hd.h` | double-size sprites used at 480x270 |
+| `src/sky/` | the game itself, platform-free (`sky.h` says which file does what) |
+| `src/sky/tuning.h` | the numbers that decide how it plays: speeds, fuel, timings, points |
+| `src/sky/levels.c` | the five missions: scenery, aircraft, targets (the `LEVELS` table) |
+| `src/sky/entities.c` | every kind of thing in the world: what it is (the `KINDS` table) and how it moves |
+| `src/sky/collide.c`, `player.c` | what happens when things meet; the ship |
+| `src/sky/sky.c` | the screens (title, play, game over, ...) and the game's tick; the `ARCADE_GAME` line |
+| `src/sky/attract.c` | the attract mode: the autopilot, high scores |
+| `src/sky/sound.c`, `music.c` | when each sound and tune plays; the music, in MML (see `src/synth.c`) |
+| `src/sky/render.c`, `draw.c`, `draw_hd.c`, `sprites.c` | the pictures: screens and HUD; each kind's picture at 240x135, and in detail at 480x270; sprite pixels |
 | `src/gfx.c` | drawing into an RGB565 framebuffer at 240x135 game pixels (1x on the Pico, 2x elsewhere), the font, random numbers |
 | `src/synth.c` | the synthesiser: MML tunes, sound effects, engine drone, echo |
 | `src/single.c` | connects the platform's `game_*` calls to the game |
@@ -50,6 +67,7 @@ Windows build to another PC's shared folder, put `DEPLOY = /path/to/folder` in `
 | `pico/` | the Pico: LCD driver (`main_pico.c`), PWM sound (`audio.c`), CMake |
 | `web/shell.html` | the browser page around the WebAssembly build |
 | `host/sim.c` | the off-screen test harness |
+| `host/fingerprint.c` | plays scripted games and hashes every frame and sound: `tools/fingerprint.sh` proves a change left the game alone |
 | `tools/` | `deps.sh` fetches and builds SDL3; `mkicon.sh`, `mkico.py` make the icons; `release.sh` publishes a release |
 
 Keys: arrows or W A S D fly, Space fires, Shift or O raises the shield, Enter starts, Esc switches full

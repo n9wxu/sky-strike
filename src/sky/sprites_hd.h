@@ -1,5 +1,4 @@
-// Double-size (2x width and height) versions of the sprites in sky.c, drawn at scale 2.
-// Same silhouette and anchor as the originals; light from the top-left.
+// Exactly 2x the sprites in sprites.c, same anchor; lit from the top-left.
 
 static const char *const S_SHIP_HD[] = {
     "......sSSS..........................",

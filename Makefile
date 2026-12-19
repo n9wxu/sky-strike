@@ -6,6 +6,7 @@
 #   make dist     build/Sky-Strike-mac.zip and build/Sky-Strike-windows.zip, to share
 #   make pico     build/pico/sky_strike.uf2 (needs the Pico SDK in PICO_SDK_PATH)
 #   make check    check every tune          make sim    the off-screen test harness (host/sim.c)
+#   make fingerprint   build/fingerprint: plays scripted games and hashes every frame and sound (tools/fingerprint.sh)
 # SDL3 comes from deps/: tools/deps.sh mac | win | web fetches and builds it.
 CC      = cc
 HERE    = $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
@@ -13,9 +14,9 @@ HERE    = $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 SDL     = $(or $(wildcard $(HERE)/deps/sdl3-macos26),$(shell brew --prefix sdl3 2>/dev/null || echo /opt/homebrew))
 MACMIN  = -mmacosx-version-min=26.0
 CFLAGS  = -O2 -Wall -Wextra -Wno-unused-parameter -std=gnu11 -fno-common -Isrc
-GAME    = src/sky.c src/music.c src/single.c src/gfx.c
+GAME    = $(wildcard src/sky/*.c) src/single.c src/gfx.c
 SRC     = src/main.c src/synth.c $(GAME)
-HDRS    = $(wildcard src/*.h)
+HDRS    = $(wildcard src/*.h src/sky/*.h)
 APP     = build/Sky Strike.app
 WSDL    = $(firstword $(wildcard deps/SDL3/*/x86_64-w64-mingw32))
 WOUT    = build/win/Sky Strike
@@ -119,8 +120,13 @@ sim: build/sim
 build/sim: host/sim.c $(GAME) pico/nosound.c $(HDRS) | build
 	$(CC) $(CFLAGS) -o $@ host/sim.c $(GAME) pico/nosound.c -lm
 
+# the behaviour fingerprint: same output before and after a change = the game plays the same
+fingerprint: build/fingerprint
+build/fingerprint: host/fingerprint.c $(GAME) $(HDRS) | build
+	$(CC) $(CFLAGS) -DGAME_TEST -o $@ host/fingerprint.c $(filter-out src/single.c,$(GAME)) -lm
+
 build:
 	mkdir -p build
 clean:
 	rm -rf build
-.PHONY: all mac win web run check deploy dist pico sim clean
+.PHONY: all mac win web run check deploy dist pico sim fingerprint clean
