@@ -3,3 +3,4 @@ build/
 deps/
 .DS_Store
 local.mk
+__pycache__/

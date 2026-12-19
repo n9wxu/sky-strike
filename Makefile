@@ -7,6 +7,7 @@
 #   make pico     build/pico/sky_strike.uf2 (needs the Pico SDK in PICO_SDK_PATH)
 #   make check    check every tune          make sim    the off-screen test harness (host/sim.c)
 #   make fingerprint   build/fingerprint: plays scripted games and hashes every frame and sound (tools/fingerprint.sh)
+#   make art           res/art: the sprite sheets, rebuilt from art/atlas_art.py and checked (needs rsvg-convert)
 # SDL3 comes from deps/: tools/deps.sh mac | win | web fetches and builds it.
 CC      = cc
 HERE    = $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
@@ -129,4 +130,12 @@ build:
 	mkdir -p build
 clean:
 	rm -rf build
-.PHONY: all mac win web run check deploy dist pico sim fingerprint clean
+# the sprite sheets (docs/art/sprite-sheet-brief.md); Pillow lives in a venv of its own
+ART_PY = build/artvenv/bin/python
+build/artvenv: | build
+	python3 -m venv $@ && $@/bin/pip -q install pillow
+art: build/artvenv
+	$(ART_PY) art/build_sheets.py res/art docs/art/preview.png
+	python3 tools/check_atlas.py res/art/sky_strike_u16.json res/art/sky_strike_u8.json
+
+.PHONY: all mac win web run check deploy dist pico sim fingerprint art clean

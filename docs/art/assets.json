@@ -824,7 +824,8 @@
    "anim": "one frame per character, in the order of chars",
    "greyscale": true,
    "note": "white, tinted by the game; each glyph sits in a 5x7 cell, advance 6",
-   "chars": " !'(),-./0123456789:<=>?ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+   "chars": " !'(),-./0123456789:<=>?ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+   "first_frame_may_be_empty": true
   },
   "logo_face": {
    "group": "text",

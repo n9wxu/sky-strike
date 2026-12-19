@@ -64,12 +64,15 @@ hash of every frame and every sound call:
 | `src/synth.c` | the synthesiser: MML tunes, sound effects, engine drone, echo |
 | `src/game.h` | what the game and each platform provide each other |
 | `docs/gameplay.md` | how the game plays, with its numbers: enough to port it |
+| `docs/art/` | the sprite-sheet brief and `assets.json`, the list of every graphic; `preview.png` shows them all |
+| `art/` | the art as code: `atlas_art.py` draws each asset as SVG; `build_sheets.py` makes `res/art/` (`make art`) |
+| `res/art/` | the sprite sheets and atlases, at 16 and 8 px per game unit |
 | `src/main.c` | Mac, Windows and browser: SDL3 window, keyboard, controller, touch buttons, sound |
 | `pico/` | the Pico: LCD driver (`main_pico.c`), PWM sound (`audio.c`), CMake |
 | `web/shell.html` | the browser page around the WebAssembly build |
 | `host/sim.c` | the off-screen test harness |
 | `host/fingerprint.c` | plays scripted games and hashes every frame and sound: `tools/fingerprint.sh` proves a change left the game alone |
-| `tools/` | `deps.sh` fetches and builds SDL3; `mkicon.sh`, `mkico.py` make the icons; `release.sh` publishes a release |
+| `tools/` | `deps.sh` fetches and builds SDL3; `mkicon.sh`, `mkico.py` make the icons; `release.sh` publishes a release; `check_atlas.py` checks a sprite sheet |
 
 Keys: arrows or W A S D fly, Space fires, Shift or O raises the shield, Enter starts, Esc switches full
 screen, M turns the music off. Game controllers work. See `HOW_TO_PLAY.txt`.
