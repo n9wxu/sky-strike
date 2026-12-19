@@ -1,0 +1,868 @@
+{
+ "world": [
+  240,
+  135
+ ],
+ "units": "game units: the screen is 240x135 of them",
+ "ticks": "30 a second",
+ "assets": {
+  "ship": {
+   "group": "player",
+   "box": [
+    18,
+    7
+   ],
+   "frames": 1,
+   "overhang": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fills_box": true,
+   "note": "faces right"
+  },
+  "ship_exhaust": {
+   "group": "player",
+   "box": [
+    4,
+    3
+   ],
+   "frames": 3,
+   "overhang": [
+    2,
+    1,
+    0,
+    1
+   ],
+   "anim": "loop, 1 ticks a frame",
+   "attach": {
+    "to": "ship",
+    "at": [
+     -4,
+     2
+    ]
+   },
+   "note": "flame out of the tail"
+  },
+  "ship_bay_doors": {
+   "group": "player",
+   "box": [
+    8,
+    4
+   ],
+   "frames": 4,
+   "overhang": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "anim": "chosen by the doors' opening, 0 shut .. 3 fully open",
+   "attach": {
+    "to": "ship",
+    "at": [
+     5,
+     6
+    ]
+   },
+   "first_frame_may_be_empty": true
+  },
+  "shield": {
+   "group": "player",
+   "box": [
+    28,
+    16
+   ],
+   "frames": 8,
+   "overhang": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "anim": "frames 0-3 full strength, 4-7 running out (alternates with 0-3); 1 tick a frame",
+   "attach": {
+    "to": "ship",
+    "at": [
+     -5,
+     -4.5
+    ]
+   },
+   "note": "an ellipse around the ship, shimmering"
+  },
+  "spare_ship_icon": {
+   "group": "hud",
+   "box": [
+    8,
+    4
+   ],
+   "frames": 1,
+   "overhang": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fills_box": true
+  },
+  "gun_round": {
+   "group": "weapons",
+   "box": [
+    6,
+    1
+   ],
+   "frames": 1,
+   "overhang": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "fills_box": true
+  },
+  "bomb": {
+   "group": "weapons",
+   "box": [
+    4,
+    4
+   ],
+   "frames": 8,
+   "overhang": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "anim": "chosen by heading: frame 0 nose forward (right, level) .. frame 7 nose straight down, evenly spaced",
+   "note": "rotates about the box centre"
+  },
+  "falling_package": {
+   "group": "weapons",
+   "box": [
+    5,
+    3
+   ],
+   "frames": 1,
+   "overhang": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fills_box": true,
+   "note": "the supply crate's package after its parachute is torn off"
+  },
+  "jet": {
+   "group": "enemy_air",
+   "box": [
+    14,
+    5
+   ],
+   "frames": 2,
+   "overhang": [
+    0,
+    1,
+    3,
+    1
+   ],
+   "anim": "loop, 2 ticks a frame",
+   "fills_box": true,
+   "note": "faces left; the frames differ in the exhaust"
+  },
+  "bomber": {
+   "group": "enemy_air",
+   "box": [
+    22,
+    5
+   ],
+   "frames": 2,
+   "overhang": [
+    0,
+    1,
+    0,
+    1
+   ],
+   "anim": "loop, 2 ticks a frame",
+   "fills_box": true,
+   "note": "faces left; propellers turn"
+  },
+  "supply_plane": {
+   "group": "enemy_air",
+   "box": [
+    24,
+    5
+   ],
+   "frames": 2,
+   "overhang": [
+    0,
+    1,
+    0,
+    1
+   ],
+   "anim": "loop, 2 ticks a frame",
+   "fills_box": true,
+   "note": "friendly; flies left across the top; propellers turn"
+  },
+  "balloon": {
+   "group": "enemy_air",
+   "box": [
+    9,
+    12
+   ],
+   "frames": 2,
+   "overhang": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "anim": "frame 0 burner off, 1 burner on; alternates every 3 ticks",
+   "fills_box": true,
+   "note": "hot-air balloon"
+  },
+  "crate_parachute": {
+   "group": "enemy_air",
+   "box": [
+    11,
+    11
+   ],
+   "frames": 1,
+   "overhang": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "fills_box": true,
+   "note": "parachute in the top 8 units, package in the bottom 3 (the game tells the two apart there)"
+  },
+  "enemy_bullet": {
+   "group": "enemy_air",
+   "box": [
+    4,
+    1
+   ],
+   "frames": 1,
+   "overhang": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "fills_box": true
+  },
+  "flak": {
+   "group": "enemy_air",
+   "box": [
+    2,
+    2
+   ],
+   "frames": 2,
+   "overhang": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "anim": "loop, 2 ticks a frame",
+   "fills_box": true
+  },
+  "guided_missile": {
+   "group": "enemy_air",
+   "box": [
+    3,
+    3
+   ],
+   "frames": 16,
+   "overhang": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "anim": "chosen by heading: frame 0 points right, each next frame 22.5 degrees clockwise (screen y grows downward)",
+   "note": "rotates about the box centre"
+  },
+  "guided_missile_flame": {
+   "group": "enemy_air",
+   "box": [
+    3,
+    3
+   ],
+   "frames": 32,
+   "overhang": [
+    5,
+    5,
+    5,
+    5
+   ],
+   "anim": "frames 0-15 flicker A, 16-31 flicker B, same headings as guided_missile; alternate every tick",
+   "attach": {
+    "to": "guided_missile",
+    "at": [
+     0,
+     0
+    ]
+   },
+   "note": "the flame behind the missile while it has fuel"
+  },
+  "icbm": {
+   "group": "enemy_air",
+   "box": [
+    7,
+    24
+   ],
+   "frames": 1,
+   "overhang": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fills_box": true,
+   "note": "the same picture stands on the ground and flies straight up"
+  },
+  "icbm_flame": {
+   "group": "enemy_air",
+   "box": [
+    7,
+    8
+   ],
+   "frames": 3,
+   "overhang": [
+    2,
+    0,
+    2,
+    4
+   ],
+   "anim": "loop, 1 ticks a frame",
+   "attach": {
+    "to": "icbm",
+    "at": [
+     0,
+     24
+    ]
+   },
+   "note": "only while it flies"
+  },
+  "tree": {
+   "group": "ground",
+   "box": [
+    11,
+    13
+   ],
+   "frames": 1,
+   "overhang": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fills_box": true,
+   "note": "bombs are duds against it"
+  },
+  "cactus": {
+   "group": "ground",
+   "box": [
+    7,
+    9
+   ],
+   "frames": 1,
+   "overhang": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fills_box": true,
+   "note": "bombs are duds against it"
+  },
+  "house": {
+   "group": "ground",
+   "box": [
+    13,
+    8
+   ],
+   "frames": 1,
+   "overhang": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fills_box": true
+  },
+  "tower": {
+   "group": "ground",
+   "box": [
+    7,
+    34
+   ],
+   "frames": 1,
+   "overhang": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fills_box": true,
+   "note": "radio tower"
+  },
+  "radar": {
+   "group": "ground",
+   "box": [
+    13,
+    11
+   ],
+   "frames": 4,
+   "overhang": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "anim": "loop, 10 ticks a frame",
+   "fills_box": true,
+   "note": "mission 1 target; the dish turns"
+  },
+  "big_icbm": {
+   "group": "ground",
+   "box": [
+    11,
+    36
+   ],
+   "frames": 2,
+   "overhang": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "anim": "chosen by damage: 0 intact, 1 hit once",
+   "fills_box": true,
+   "note": "mission 3 target; takes 2 hits"
+  },
+  "launch_pad": {
+   "group": "ground",
+   "box": [
+    19,
+    2
+   ],
+   "frames": 1,
+   "overhang": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fills_box": true,
+   "attach": {
+    "to": "big_icbm",
+    "at": [
+     -4,
+     34
+    ]
+   }
+  },
+  "hq": {
+   "group": "ground",
+   "box": [
+    30,
+    12
+   ],
+   "frames": 3,
+   "overhang": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "anim": "chosen by damage: 0 intact, 1 hit once, 2 hit twice",
+   "fills_box": true,
+   "note": "mission 5 target; takes 3 hits"
+  },
+  "tank": {
+   "group": "ground",
+   "box": [
+    26,
+    10
+   ],
+   "frames": 3,
+   "overhang": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "anim": "treads: next frame every 2 units driven",
+   "fills_box": true,
+   "note": "mission 2 target; faces right"
+  },
+  "missile_tank": {
+   "group": "ground",
+   "box": [
+    26,
+    13
+   ],
+   "frames": 3,
+   "overhang": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "anim": "treads: next frame every 2 units driven",
+   "fills_box": true,
+   "note": "mission 4 target; faces right, launcher rail raised"
+  },
+  "small_tank": {
+   "group": "ground",
+   "box": [
+    14,
+    7
+   ],
+   "frames": 2,
+   "overhang": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "anim": "treads: next frame every 2 units driven",
+   "fills_box": true,
+   "note": "faces left; fires flak"
+  },
+  "ground_fire": {
+   "group": "ground",
+   "box": [
+    14,
+    10
+   ],
+   "frames": 12,
+   "overhang": [
+    1,
+    4,
+    1,
+    0
+   ],
+   "anim": "frames 0-3 burning hard, 4-7 dying down, 8-11 embers (chosen by life left); within each stage loop, 2 ticks a frame",
+   "note": "a bomb's blast sliding along the ground"
+  },
+  "explosion_small": {
+   "group": "effects",
+   "box": [
+    16,
+    16
+   ],
+   "frames": 6,
+   "overhang": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "anim": "once, 2 ticks a frame",
+   "note": "centred on what blew up"
+  },
+  "explosion_large": {
+   "group": "effects",
+   "box": [
+    32,
+    32
+   ],
+   "frames": 8,
+   "overhang": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "anim": "once, 2 ticks a frame",
+   "note": "the ship, a mission target"
+  },
+  "particle_spark": {
+   "group": "effects",
+   "box": [
+    1,
+    1
+   ],
+   "frames": 4,
+   "overhang": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "anim": "chosen by life left, 0 new .. 3 nearly gone",
+   "greyscale": true
+  },
+  "particle_chunk": {
+   "group": "effects",
+   "box": [
+    2,
+    2
+   ],
+   "frames": 4,
+   "overhang": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "anim": "chosen by life left",
+   "greyscale": true
+  },
+  "particle_smoke": {
+   "group": "effects",
+   "box": [
+    3,
+    3
+   ],
+   "frames": 4,
+   "overhang": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "anim": "chosen by life left",
+   "greyscale": true
+  },
+  "ground_m1": {
+   "group": "backdrop",
+   "box": [
+    64,
+    13
+   ],
+   "frames": 1,
+   "overhang": [
+    0,
+    2,
+    0,
+    0
+   ],
+   "fills_box": true,
+   "note": "mission 1: green grassland; tiles seamlessly left to right; the top 2 units of overhang are for tufts on the horizon; colours: surface RGB 60,200,60, below RGB 20,110,40"
+  },
+  "ground_m2": {
+   "group": "backdrop",
+   "box": [
+    64,
+    13
+   ],
+   "frames": 1,
+   "overhang": [
+    0,
+    2,
+    0,
+    0
+   ],
+   "fills_box": true,
+   "note": "mission 2: brown desert; tiles seamlessly left to right; the top 2 units of overhang are for tufts on the horizon; colours: surface RGB 170,110,50, below RGB 100,60,25"
+  },
+  "ground_m3": {
+   "group": "backdrop",
+   "box": [
+    64,
+    13
+   ],
+   "frames": 1,
+   "overhang": [
+    0,
+    2,
+    0,
+    0
+   ],
+   "fills_box": true,
+   "note": "mission 3: blue-violet fields; tiles seamlessly left to right; the top 2 units of overhang are for tufts on the horizon; colours: surface RGB 120,120,255, below RGB 50,50,150"
+  },
+  "ground_m4": {
+   "group": "backdrop",
+   "box": [
+    64,
+    13
+   ],
+   "frames": 1,
+   "overhang": [
+    0,
+    2,
+    0,
+    0
+   ],
+   "fills_box": true,
+   "note": "mission 4: pale sand; tiles seamlessly left to right; the top 2 units of overhang are for tufts on the horizon; colours: surface RGB 230,200,120, below RGB 170,130,60"
+  },
+  "ground_m5": {
+   "group": "backdrop",
+   "box": [
+    64,
+    13
+   ],
+   "frames": 1,
+   "overhang": [
+    0,
+    2,
+    0,
+    0
+   ],
+   "fills_box": true,
+   "note": "mission 5: red city ground; tiles seamlessly left to right; the top 2 units of overhang are for tufts on the horizon; colours: surface RGB 220,80,80, below RGB 120,40,40"
+  },
+  "star_far": {
+   "group": "backdrop",
+   "box": [
+    1,
+    1
+   ],
+   "frames": 1,
+   "overhang": [
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  "star_mid": {
+   "group": "backdrop",
+   "box": [
+    1,
+    1
+   ],
+   "frames": 1,
+   "overhang": [
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  "star_near": {
+   "group": "backdrop",
+   "box": [
+    1,
+    1
+   ],
+   "frames": 3,
+   "overhang": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "anim": "frame 0 steady, 1-2 a twinkle now and then"
+  },
+  "fuel_gauge": {
+   "group": "hud",
+   "box": [
+    52,
+    5
+   ],
+   "frames": 1,
+   "overhang": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fills_box": true,
+   "note": "the trough; 9 tick marks dividing it in tenths"
+  },
+  "fuel_fill": {
+   "group": "hud",
+   "box": [
+    50,
+    3
+   ],
+   "frames": 1,
+   "overhang": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fills_box": true,
+   "greyscale": true,
+   "attach": {
+    "to": "fuel_gauge",
+    "at": [
+     1,
+     1
+    ]
+   },
+   "note": "tinted green, yellow or red by the game and cut off from the right"
+  },
+  "bomb_line_marker": {
+   "group": "hud",
+   "box": [
+    2,
+    3
+   ],
+   "frames": 1,
+   "overhang": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fills_box": true,
+   "note": "at the left edge of the screen: the height under which the bomb bay opens"
+  },
+  "font": {
+   "group": "text",
+   "box": [
+    5,
+    7
+   ],
+   "frames": 50,
+   "overhang": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "anim": "one frame per character, in the order of chars",
+   "greyscale": true,
+   "note": "white, tinted by the game; each glyph sits in a 5x7 cell, advance 6",
+   "chars": " !'(),-./0123456789:<=>?ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+  },
+  "logo_face": {
+   "group": "text",
+   "box": [
+    177,
+    21
+   ],
+   "frames": 1,
+   "overhang": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "fills_box": true,
+   "note": "the title 'SKY STRIKE'; the game squeezes it horizontally as it spins"
+  },
+  "logo_shadow": {
+   "group": "text",
+   "box": [
+    177,
+    21
+   ],
+   "frames": 1,
+   "overhang": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "attach": {
+    "to": "logo_face",
+    "at": [
+     1,
+     1
+    ]
+   },
+   "note": "drawn under logo_face"
+  }
+ }
+}
