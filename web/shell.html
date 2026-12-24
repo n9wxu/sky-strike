@@ -7,7 +7,8 @@
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; touch-action: none;
                -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-  canvas { display: block; width: 100%; height: 100%; outline: none; image-rendering: pixelated; }
+  body { display: flex; flex-direction: column; }
+  canvas { display: block; width: 100%; flex: 1; min-height: 0; outline: none; image-rendering: pixelated; }
   #start { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
            background: radial-gradient(circle at 50% 40%, #12164a, #02020c 70%); color: #e6e8ff; cursor: pointer;
            font: 18px/1.5 -apple-system, "Segoe UI", system-ui, sans-serif; text-align: center; }
@@ -54,6 +55,18 @@
   if (touch) document.getElementById('help').textContent =
     'Left thumb flies (right: faster, left: slower, up and down). A fires low bombs and the high gun, B raises the shield.';
   function loadFailed() { document.getElementById('go').textContent = 'COULD NOT LOAD: RELOAD THE PAGE'; }
+
+  // the site's bar around the menus (docs/site-frame.md in the julicher-games repository)
+  var siteFrame = null, barShown = true;
+  function showBar(shown) {
+    barShown = shown;
+    if (siteFrame) { if (shown) siteFrame.show(); else siteFrame.hide(); }
+  }
+  import('/frame/v2/frame.js?v=' + BUILD).then(function (site) {
+    siteFrame = site.siteFrame({ game: 'Sky Strike' });
+    document.getElementById('back')?.remove();
+    showBar(barShown);
+  }, function () {});                          // opened anywhere else: the page's own link does
 
   // ---- the touch buttons: bits 0 up, 1 down, 2 left, 3 right, 4 A, 5 B (web_touch in main.c)
   var stick = 0, btns = 0, sent = -1;
@@ -103,6 +116,7 @@
   setInterval(function () { var p = document.getElementById('pad'); if (p.parentNode !== document.body) document.body.appendChild(p); }, 500);
 
   var Module = {
+    showBar: showBar,
     locateFile: function (p) { return p + '?v=' + BUILD; },
     onAbort: loadFailed,
     canvas: document.getElementById('canvas'),

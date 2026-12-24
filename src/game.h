@@ -25,6 +25,7 @@ typedef struct tune_s {
 // the game (src/sky)
 void game_init(uint32_t seed);
 void game_step(const input_t *in);
+bool game_in_menus(void);               // the title and its attract pages, not a mission
 void game_render(uint16_t *fb);         // into an RGB565 SCR_W x SCR_H framebuffer (the Pico)
 void game_draw(void);                   // at the display's own resolution, through canvas.h
 extern const tune_t *const SKY_TUNES[]; // NULL-terminated

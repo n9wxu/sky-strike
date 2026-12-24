@@ -124,6 +124,14 @@ static int touch_bits;                  // the browser page's on-screen buttons 
 #ifdef __EMSCRIPTEN__
 // the page's touch buttons: bit 0 up, 1 down, 2 left, 3 right, 4 A, 5 B
 EMSCRIPTEN_KEEPALIVE void web_touch(int bits) { touch_bits = bits; }
+
+EM_JS(void, page_shows_bar, (bool shown), { Module.showBar(shown); });
+static void bar_follows_menus(void) {
+    static int shown = -1;
+    if (shown == game_in_menus()) return;
+    shown = game_in_menus();
+    page_shows_bar(shown);
+}
 #endif
 
 static void open_pad(void) {
@@ -219,6 +227,7 @@ static void frame(void) {
     game_draw();
     SDL_RenderPresent(ren);
 #ifdef __EMSCRIPTEN__
+    bar_follows_menus();
     if (!running) emscripten_cancel_main_loop();
 #endif
 }
