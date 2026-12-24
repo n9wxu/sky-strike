@@ -96,7 +96,6 @@ static const screen_t SCREENS[GS_COUNT] = {
 
 bool attract_screen(void) { return SCREENS[G.state].attract; }
 bool attract_mode(void) { return G.demo || attract_screen(); }
-bool game_in_menus(void) { return G.state == GS_TITLE || attract_mode(); }
 void screen_draw(void) { SCREENS[G.state].draw(); }
 
 void game_init(uint32_t seed) {
